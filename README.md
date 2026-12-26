@@ -1,5 +1,7 @@
 # Outrider Mako Rogue Mod
 
+[开发进度与下次接续](Docs/Progress.md)
+
 [游戏术语与脚本索引](Docs/Glossary.md) · [通关反馈与改造方向](Docs/Playthrough.md) · [画面取证索引](Docs/VisualChecks.md)
 
 ## Phase 1.6 开发版

@@ -2,7 +2,8 @@
 
 ## 工作范围
 
-- 使用中文与用户沟通。先读 README.md、Docs/Architecture.md 和本次涉及的系统文档，检查 git status。保留用户未提交的改动。
+- 使用中文与用户沟通。先读 Docs/Progress.md、README.md、Docs/Architecture.md 和本次涉及的系统文档，检查 git status 和近期提交。保留用户未提交的改动。
+- 每个阶段结束、用户反馈验收结果或开发暂停时，更新 Docs/Progress.md 中的当前阶段、功能提交、验证范围、已知问题和下次切入点。待讨论的提案不代表用户已批准实施。
 - 任何新工具、库或工具更新都要先向用户说明用途、版本、来源并征得同意，由用户下载。不要自行下载、安装或自动更新。
 - Steam 安装目录、原版存档和 ThirdPartyTools 仅作输入。只在项目副本测试，禁止覆盖原版。Reference 从原版重新导出，不在其中写补丁。保护 TestGame/rogue.json 的本地设置。
 - 保留原版数据版本校验、独立存档目录、测试版成就写入限制和构建后回读检查。Steamworks 仍联网，不承诺账号隔离。
