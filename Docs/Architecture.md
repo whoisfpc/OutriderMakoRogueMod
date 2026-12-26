@@ -21,6 +21,8 @@ Run.ps1 记录原版文件哈希，调用 Build.ps1，启动 TestGame 中的程�
 
 ## 模块边界
 
+发布构建由 Release/Package.ps1 按白名单收集源码，在 Build 下的原版副本试装、生成文件哈希、试卸载后打包。Release/Install.ps1 读取本机文件，在独立临时目录回读校验后发布到游戏目录的 RogueMod。与开发构建共用 Player（跳过冲刺倍率）、Fixes（死亡瞄准保护）和 Steam。发布版只增加标题标识和独立存档名称，不注入 Core、Room、Debug、Monitor、Tests，不读取 rogue.json。内嵌与外部 Steamworks debug 选项用于避免启动重定向。细节见 [Release](Release.md)。
+
 Scripts/Core 管理初始化与配置加载，Scripts/Debug 管理标题、输入和面板。脚本片段共享所在事件的作用域。Init 中的 __ROOM__ 和 __TEST__ 由 Core 替换，Step 中的 __RELOAD__ 由 Debug 拼入。Tests/Room 和 Tests/Save 依赖该 Step 内的 _r 及其阶段计数。
 
 新系统有实际逻辑后再建立 Scripts/Combat、Scripts/Enemies、Scripts/Rogue 或 Assets 等目录。小型单行改动可留在对应补丁，复杂行为拆成 GML。涉及同一事件的修改由一个补丁负责组合并注明顺序。

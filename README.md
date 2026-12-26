@@ -1,5 +1,11 @@
 # Outrider Mako Rogue Mod
 
+## 本地发布版 0.1.0
+
+见 [安装和卸载](Release/README.txt) 与 [验收记录](Docs/Release.md)。启动 Steam 游戏目录下的 `RogueMod\OutriderMako.exe`，标题左下角显示 ROGUE MOD 0.1.0。Steam 库原条目仍启动原版。Mod 使用独立的 `%LOCALAPPDATA%\OutriderMakoRogueMod`。请自行备份存档。
+
+维护者在干净的对应提交上执行 `.\Release\Package.ps1`，输出 `Build/RogueMod-0.1.0.zip`。仅分发该补丁包，勿打包本机游戏目录。
+
 [开发进度与下次接续](Docs/Progress.md)
 
 [游戏术语与脚本索引](Docs/Glossary.md) · [通关反馈与改造方向](Docs/Playthrough.md) · [画面取证索引](Docs/VisualChecks.md)
