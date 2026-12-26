@@ -44,7 +44,10 @@ try {
             $patterns=@('\|START$','\|STATE\|Idle\|Jump\|','\|PRESS\|A$','\|NECTAR\|','\|TARGET\|','\|STOP$')
             if ($Room -eq 'rm_iwato01'){
                 $patterns+=@('\|Jump\|Dash\|','\|Dash\|Cling\|','\|Cling\|AttackPourSyrup\|','\|NECTAR\|9$','\|WINDOW\|WAIT$','\|WINDOW\|OPEN$','\|PRESS\|Y$','\|AttackPourSyrup\|Cling\|')
+                & "$PSScriptRoot/Tests/Room/AssertPour.ps1" -Events $events
             } elseif ($Room -eq 'rm_rekishi03'){
+                $patterns+='\|PRESS\|Y$'
+                if ($events -match '\|STATE\|Jump\|Dash\||\|STATE\|Cling\|AttackPourSyrup\|'){throw 'Unexpected shortcut without a target'}
                 $patterns+='\|STATE\|Jump\|Landing\|'
             }
             foreach ($pattern in $patterns){

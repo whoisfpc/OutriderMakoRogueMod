@@ -4,7 +4,11 @@
 
 [游戏术语与脚本索引](Docs/Glossary.md) · [通关反馈与改造方向](Docs/Playthrough.md) · [画面取证索引](Docs/VisualChecks.md)
 
-## Phase 1.6 开发版
+## Phase 2 · C3 快捷撒蜜试玩
+
+用 `.\Run.ps1 -Room rm_iwato01` 启动，找一只可附着的普通怪物。默认 Xbox 手柄按 A 起跳，**空中锁定怪物后点按 Y**，等真子自动飞扑并完成撒蜜，再按 X 攻击。建议松开方向摇杆再按 X，避免原版转向下个目标。Y 对应交互键，改键后跟随游戏绑定。
+
+原版 A → A 后可继续停留，空中 X 攻击也保留。桩子等场景目标请用手动路线。详见 [角色操作](Docs/PlayerSystem.md)。
 
 [项目架构](Docs/Architecture.md) · [设计思路与决策](Docs/Design.md) · [开发与验收标准](Docs/Development.md) · [原版代码入口](Docs/GameArchitecture.md) · [协作约定](AGENTS.md)
 

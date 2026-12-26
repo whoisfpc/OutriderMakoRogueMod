@@ -6,7 +6,7 @@ if (room == global.rogue.target && global.rogue.stage == 0 && global.rogue.ticks
     _logKey = true;
 }
 if (global.rogue.stage == 1) {
-    switch (global.rogue.ticks) {
+    switch (global.rogue.ticks - (room == rm_iwato01 ? 65 : 0)) {
         case 10: _statsKey = true; break;
         case 15:
             _mon.independent = !_mon.stats && _mon.inputs && _mon.recording;
@@ -33,3 +33,10 @@ if (global.rogue.stage == 0 && room == global.rogue.target) {
         if (global.rogue.ticks == 44) _mon.qaButton = 3;
     }
 }
+
+if (global.rogue.stage == 1 && room == rm_iwato01) {
+    if (global.rogue.ticks == 8) _mon.qaButton = 0;
+    if (global.rogue.ticks == 18) _mon.qaButton = 3;
+    if (global.rogue.ticks == 56) _mon.qaButton = 2;
+}
+if (room == rm_rekishi03 && global.rogue.stage == 0 && global.rogue.ticks == 18) _mon.qaButton = 3;

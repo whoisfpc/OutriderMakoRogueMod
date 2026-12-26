@@ -29,3 +29,7 @@
 ## Phase 1.6 回归记录
 
 Tests/Regression.ps1 通过。rm_rekishi03 检查 Idle → Jump → Landing，rm_iwato01 检查飞扑、附着、撒蜜窗口、回到附着及扣蜜。两个区域和标题测试分别耗时 9.78、9.70、6.80 秒。检查 F7/F8 绘制、F9 日志起止和三者独立关闭。QA 在玩家更新之前模拟输入计数，未强制切换状态。面键显示另行模拟，因此不覆盖真实设备映射。房间测试会更新 QA 目录下的 monitor.png，日志详见 [监视器](Monitor.md)。
+
+## Phase 2 · C3 回归
+
+rm_rekishi03 在空中按 Y 时清空 QA 锁定，要求正常落地。rm_iwato01 第一轮保留 A → A → Y，第二轮 QA 在空中 Y 的帧将附近 o_ene_kulala 放到角色前方并指定为当前目标，之后由游戏自行处理飞扑、附着和撒蜜。Tests/Room/AssertPour.ps1 校验两轮事件的顺序与总数，包括第二轮仅一次 Y、库存 9 → 8、随后 X 进入 AttackTenchu。该测试不覆盖自然选敌、实际泼溅命中范围或实体手柄手感。

@@ -33,7 +33,7 @@ $patch=[UndertaleModLib.Compiler.CodeImportGroup]::new($data,$ctx,$data.ToolInfo
 $target=& "$PSScriptRoot/Patches/Room.ps1" $data $ctx $patch $Room $Smoke.IsPresent
 & "$PSScriptRoot/Patches/Core.ps1" $data $patch $saveProfile $target $Smoke.IsPresent
 & "$PSScriptRoot/Patches/Debug.ps1" $patch $Room $Smoke.IsPresent
-& "$PSScriptRoot/Patches/Player.ps1" $patch
+& "$PSScriptRoot/Patches/Player.ps1" $patch $data $ctx
 & "$PSScriptRoot/Patches/Steam.ps1" $data $patch
 & "$PSScriptRoot/Patches/Monitor.ps1" $patch $Room $Smoke.IsPresent
 $result=$patch.Import()

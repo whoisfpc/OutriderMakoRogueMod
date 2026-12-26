@@ -1,4 +1,4 @@
-if (_r.stage == 1 && _r.ticks == 60 && room == _r.target) {
+if (_r.stage == 1 && _r.ticks == (room == rm_iwato01 ? 110 : 60) && room == _r.target) {
     global.game.restart_room = room;
     global.game.restart_x = o_player.x;
     global.game.restart_y = o_player.y;
@@ -12,7 +12,7 @@ if (_r.stage == 1 && _r.ticks == 60 && room == _r.target) {
     }
     _r.stage = 2;
 }
-if (_r.stage == 2 && _r.ticks >= 100) {
+if (_r.stage == 2 && _r.ticks >= (room == rm_iwato01 ? 150 : 100)) {
     global.rogue_completed = true;
     game_restart();
 }
