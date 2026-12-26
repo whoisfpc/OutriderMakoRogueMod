@@ -1,0 +1,23 @@
+#requires -Version 7.6
+# This suite owns the QA profile only. Leave TestGame ready for normal play.
+$ErrorActionPreference='Stop'
+$root=Split-Path $PSScriptRoot -Parent
+$cfg="$root/TestGame/rogue.json"
+$before=if(Test-Path $cfg){(Get-FileHash $cfg).Hash}
+try {
+    & "$root/Build.ps1" -Audit
+    try {
+        & "$root/Build.ps1" -Room rm_invalid
+        throw 'Invalid room accepted'
+    } catch {
+        if ($_.Exception.Message -ne 'Unsupported room: rm_invalid'){throw}
+    }
+    & "$root/Build.ps1" -Room rm_rekishi03
+    foreach ($room in 'rm_rekishi03','rm_iwato01','rm_title') {
+        & "$root/Run.ps1" -Smoke -Room $room
+    }
+} finally {
+    & "$root/Build.ps1"
+    if ($before -and (Get-FileHash $cfg).Hash -ne $before){throw 'Local configuration changed'}
+}
+Write-Host 'PASS regression suite'

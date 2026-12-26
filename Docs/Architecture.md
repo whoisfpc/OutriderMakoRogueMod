@@ -1,0 +1,29 @@
+# 项目架构
+
+## 数据流
+
+Run.ps1 记录原版文件哈希，调用 Build.ps1，启动 TestGame 中的程序，退出后复核原版。直接执行 Build.ps1 只构建。两个入口可以从任意工作目录调用。
+
+1. Tools/Project.ps1 集中管理 Steam 路径、原版 SHA-256 和 GML 文件读取。Tools/GameData.ps1 封装 UndertaleModLib 读写与反编译。
+2. Build.ps1 读取原版到内存。-Audit 额外验证无修改往返哈希，并把顶层条目导出到 Reference。正式构建不依赖导出结果。
+3. Patches 按下表顺序向同一个 CodeImportGroup 注册修改。一次 Import 后写入 Build/rogue.win，重新读取并检查脚本数、隔离配置、菜单、初始化和成就调用。
+4. 检查通过后更新 TestGame/data.win 与运行依赖。仅当本地 rogue.json 不存在时从 Config/rogue.json 初始化。每次构建覆盖前一次模式，不可并行运行。
+5. Run.ps1 的 -Smoke 路径检查回执、目录、保存时间及退出码。QA 逻辑与正常玩法共用调试事件，只有自动测试构建拼接 Tests 下的 GML。
+
+| 补丁 | 原版入口与职责 |
+| --- | --- |
+| Room | 检查房间、区域订单、开发出生点，调整 scr_dev_setup，返回目标房间或 -1 |
+| Core | 设置两个游戏名称字段，在 o_sys Create 末尾初始化 global.rogue |
+| Debug | 在标题 Step 之前安排快速进房，在消息管理器 Step 和 Draw GUI 末尾接入快捷键与显示，扩展 Condition 和临时免伤结束时的受击判断 |
+| Player | 在 Dash 计算水平和垂直速度前应用倍率 |
+| Steam | 为测试副本启用内嵌调试配置，移除已知成就写入调用 |
+
+## 模块边界
+
+Scripts/Core 管理初始化与配置加载，Scripts/Debug 管理标题、输入和面板。脚本片段共享所在事件的作用域。Init 中的 __ROOM__ 和 __TEST__ 由 Core 替换，Step 中的 __RELOAD__ 由 Debug 拼入。Tests/Room 和 Tests/Save 依赖该 Step 内的 _r 及其阶段计数。
+
+新系统有实际逻辑后再建立 Scripts/Combat、Scripts/Enemies、Scripts/Rogue 或 Assets 等目录。小型单行改动可留在对应补丁，复杂行为拆成 GML。涉及同一事件的修改由一个补丁负责组合并注明顺序。
+
+## 关键取舍
+
+采用现有 PowerShell 和 UndertaleModLib，避免额外安装构建工具。每次从已校验的原版重新构建，防止多次注入。独立目录减少测试污染，但仍需检查 Steam 重定向和退出状态。历史验证见 [Phase 0](Phase0.md)。

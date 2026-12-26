@@ -1,6 +1,7 @@
 #requires -Version 7.6
 param([string]$Room,[switch]$Smoke,[switch]$Audit)
 $ErrorActionPreference='Stop'
+. "$PSScriptRoot/Tools/Project.ps1"
 $timer=[Diagnostics.Stopwatch]::StartNew()
 $test=Join-Path $PSScriptRoot TestGame
 $qa=Join-Path $env:LOCALAPPDATA OutriderMakoRogueQA
@@ -9,7 +10,7 @@ function Get-OriginalState {
     if(Test-Path $folder){
         Get-ChildItem $folder -File -Recurse | Get-FileHash | ForEach-Object {"$($_.Path) $($_.Hash)"}
     }
-    (Get-FileHash 'E:\SteamLibrary\steamapps\common\Outrider Mako\data.win').Hash
+    (Get-FileHash "$game/data.win").Hash
 }
 if ($Smoke -and !$Room){$Room='rm_rekishi03'}
 $before=@(Get-OriginalState)
