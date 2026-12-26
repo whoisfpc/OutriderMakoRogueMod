@@ -1,0 +1,35 @@
+# 游戏术语与代码索引
+
+适用版本 1.396.3.0。先搜中文名或别称，再沿入口追踪调用。文本号来自本地 [text_sys.csv](../TestGame/text_sys.csv)，物品编号见 [master_items](../Reference/gml_GlobalScript_master_items.gml)，状态编号见 [o_player Create](../Reference/gml_Object_o_player_Create_0.gml)。三者不能混用。源码链接需要先执行 `.\Build.ps1 -Audit`，不提交导出文件。
+
+## 赤蜜与动作
+
+| 对话用词 | 文本号及标识 | 代码入口与判读 |
+| --- | --- | --- |
+| 赤蜜、红蜜、Red Nectar | 文本 8006，物品 37 | [掉落](../Reference/gml_GlobalScript_drop_functions.gml) 搜 `scr_get_drop_ame_chance`、`drop_ame`。库存和掉落常用 ame，涂抹效果常用 syrup。空库存提示 2035 |
+| 赤蜜壶（容器） | 文本 4024，物品 22 | 与同名天惠分开。若讨论“赤蜜壶掉率”，优先看物品 98 |
+| 跳跃、起跳 | 文本 771，状态 14 | [Jump](../Reference/gml_GlobalScript_Jump.gml) 检查 `is_dashable`、`dash_aim.target` 和目标的 `is_clingable` |
+| 飞扑、冲刺、扑头 | 跳跃接飞扑 13221，状态 74 | [Dash](../Reference/gml_GlobalScript_Dash.gml) 的 `fly_spd` 控制速度。[Mod 倍率](../Patches/Player.ps1) 影响这一段 |
+| 附着、站上头顶 | 状态 80 | [Cling](../Reference/gml_GlobalScript_Cling.gml) 搜 `_can_pour`、`get_interact(9)`。附着成功与撒蜜成功分开验收 |
+| 撒赤蜜、撒蜜、涂蜜 | 文本 13240，状态 112 | [AttackPourSyrup](../Reference/gml_GlobalScript_AttackPourSyrup.gml) 的 `pour` 检查库存，调用目标的 `poured(false)` 后扣 1。父对象 [p_object](../Reference/gml_Object_p_object_Create_0.gml) 更新 `poured_cnt` 和持续时间，特殊目标可能重写 |
+| 赤蜜飞洒、泼溅、引爆 | 文本 13250、30004 | [AttackTenchu](../Reference/gml_GlobalScript_AttackTenchu.gml) 状态 113 有径向飞洒分支。[syrup_functions](../Reference/gml_GlobalScript_syrup_functions.gml) 还区分 directional 和 in_center，不能把所有泼溅都归为同一招 |
+| 雨天、冲掉赤蜜 | `o_sys_weather.is_raining` | [地面效果 Step](../Reference/gml_Object_o_syrup_puddle_Step_0.gml) 的一个阶段额外扣减 `syrup_dur`。[箭桩](../Reference/gml_Object_o_pin_burst_arrow_Create_0.gml) 单独检查 `can_charge_syrup`。需按目标实测 |
+| Boss 抓不住、挂不上蜜 | `is_clingable`、`is_pourable` | [Dozen 初始化](../Reference/gml_Object_o_boss_dozen_Create_0.gml) 将两项设为 false。父对象可把持续时间设为 1。初始化值不能证明整场免疫，另查状态切换和受击判定 |
+
+## 天惠与经济
+
+| 对话用词 | 文本号及标识 | 代码入口与判读 |
+| --- | --- | --- |
+| 天惠牌、天慧牌（别写）、天惠卡 | 天惠牌 422，天惠 300 | [背包页名](../Reference/gml_GlobalScript_InventoryMenu_Page.gml) 与 [Inventory](../Reference/gml_GlobalScript_Inventory.gml)。持有看 `slot_skill`，装备看 `equip.skill_ary`，图鉴另查 `global.book.skill_slot` |
+| 发牌、抽牌、三选一 | `skill_get_kouho_array`、`kouho_ary` | [菜单分支](../Reference/gml_Object_o_skill_select_menu_Create_0.gml) 在发放者为 o_gago_skill 或阶段 9 时调用 setup_1card，其他分支调用 setup_3cards。[抽取和选择](../Reference/gml_GlobalScript_SkillMenu_CardController.gml) 从本轮候选中删掉已抽的牌 |
+| 天惠消失、清牌 | 文本 2330，`skill_clear` | [调用处](../Reference/gml_Object_o_mozu_Create_0.gml) 和 [技能函数](../Reference/gml_GlobalScript_skill_functions.gml)。重建技能槽，恢复 85、86、87 三个原始天惠。不要把每次切房都视为清牌 |
+| 赤蜜壶（掉率天惠） | 文本 12539，物品 98 | `skill_syrup_love_apply_to_drop_num` 修正掉率参数。函数名中的 num 不代表一定多掉一份 |
+| 赤蜜防水、防水牌 | 文本 12548，物品 101 | [技能函数](../Reference/gml_GlobalScript_skill_functions.gml) 搜 `skill_anti_rain_applied_rain_detection`。需区分持有与装备 |
+| 赤蜜病 | 文本 12560，物品 105 | 同文件搜 `skill_syrup_holic_apply_drop_chance` 和 `skill_syrup_holic_apply_enemy_ap`，同时检查掉落与代价 |
+| 商店涨价、库存 | `zaiko`、`added_value` | [商店管理器](../Reference/gml_Object_o_sys_shop_zaiko_mgr_Create_0.gml) 搜 `increase_added_value`。存读档搜 `shop_added_value`，加价值不等于最终售价 |
+| 道祖神、存档点 | 文本 116、27009 | [存档与重启](SaveSystem.md)，搜 `Dousojin`、`scr_save_game`。保存、读档复活、回血分开调查 |
+| 箱子、掉落宝箱 | `o_itembox`、`o_hoko_itembox` | [箱子受击](../Reference/gml_GlobalScript_box_takedamage.gml) 和 [普通箱初始化](../Reference/gml_Object_o_itembox_Create_0.gml)。先确认具体对象，开箱条件待实测 |
+
+## 维护
+
+新条目记录正式名、玩家别称、文本与代码编号的类别、稳定搜索词、调用入口和证据范围。版本变更时按文本和调用关系重核。若存在同名或动作歧义，附上[画面取证索引](VisualChecks.md)中的编号。不要仅凭 UnknownEnum.Value_101 判断防水，其他枚举也可能使用 101。

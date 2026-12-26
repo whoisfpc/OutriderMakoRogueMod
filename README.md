@@ -1,5 +1,7 @@
 # Outrider Mako Rogue Mod
 
+[游戏术语与脚本索引](Docs/Glossary.md) · [通关反馈与改造方向](Docs/Playthrough.md) · [画面取证索引](Docs/VisualChecks.md)
+
 ## Phase 1.5 开发版
 
 [项目架构](Docs/Architecture.md) · [设计思路与决策](Docs/Design.md) · [开发与验收标准](Docs/Development.md) · [原版代码入口](Docs/GameArchitecture.md) · [协作约定](AGENTS.md)
