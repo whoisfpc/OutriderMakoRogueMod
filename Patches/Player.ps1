@@ -1,5 +1,7 @@
-param($patch,$data,$ctx)
-$patch.QueueFindReplace('gml_GlobalScript_Dash','dir = dash_data.dir;', 'fly_spd *= global.rogue.dash; dir = dash_data.dir;', $false)
+param($patch,$data,$ctx,[switch]$Release)
+if (!$Release){
+    $patch.QueueFindReplace('gml_GlobalScript_Dash','dir = dash_data.dir;', 'fly_spd *= global.rogue.dash; dir = dash_data.dir;', $false)
+}
 # Insert after the last aerial dash branch. Fail if a new game version moves it.
 $jump=$data.Code | Where-Object {$_.Name.Content -eq 'gml_GlobalScript_Jump'}
 $source=Get-SourceText $jump $ctx $data
