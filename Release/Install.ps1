@@ -16,6 +16,10 @@ if($Uninstall){
     $dir=Get-Item -LiteralPath $dest
     if(!$dir.PSIsContainer -or $dir.LinkType -or $dir.Parent.FullName -ne $root){throw 'Invalid mod folder'}
     $installed=Get-Content "$PSScriptRoot/installed.json" -Raw | ConvertFrom-Json -AsHashtable
+    # Steamworks creates this exact ASCII App ID on first launch.
+    if(Test-Path -LiteralPath "$dest/steam_appid.txt"){
+        $installed['steam_appid.txt']='10EC9B18E5ACB409E314FF552025CF7FB38E379B92170AEA35D716287CE63A51'
+    }
     Test-FileSet $dest $installed
     if(@(Get-ChildItem -LiteralPath $dest -Force).Count -ne $installed.Count){throw 'Extra files present. Inspect RogueMod first.'}
     foreach($name in $installed.Keys){Remove-Item -LiteralPath (Join-Path $dest $name)}
