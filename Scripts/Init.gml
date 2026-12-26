@@ -1,0 +1,12 @@
+global.rogue = json_parse("{}");
+global.rogue.panel = true;
+global.rogue.drawn = false;
+global.rogue.god = false;
+global.rogue.dash = 1;
+global.rogue.target = __ROOM__;
+global.rogue.test = __TEST__;
+global.rogue.ticks = 0;
+global.rogue.stage = 0;
+global.rogue.started = false;
+global.rogue.reload = true;
+global.rogue.msg = "Ready";
