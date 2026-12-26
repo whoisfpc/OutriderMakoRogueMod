@@ -14,3 +14,19 @@ if (_r.stage == 0 && _r.ticks == 12) {
         && array_length(_r.mon.actions) > 0 && array_length(_r.mon.presses) > 0;
 }
 if (_r.stage == 0 && _r.ticks == 46) screen_save("monitor.png");
+
+// Swap in a test reticle only during the predicate call, before and after destruction.
+if (_r.stage == 1 && room == rm_iwato01 && (_r.ticks == 107 || _r.ticks == 108)) {
+    if (_r.ticks == 107) {
+        _r.qaAim = instance_create_depth(0, 0, -15000, o_dash_aim);
+        _r.aimOK = true;
+    }
+    var _enemyQA = instance_find(o_ene_gyokuro, 0);
+    var _savedAim = o_player.dash_aim;
+    o_player.dash_aim = _r.qaAim;
+    _r.aimOK = _r.aimOK && instance_exists(_enemyQA) && (instance_exists(_r.qaAim) == (_r.ticks == 107))
+        && !should_return_to_patrol_if_player_aim_to_me(_enemyQA, 100);
+    o_player.dash_aim = _savedAim;
+    if (_r.ticks == 107) instance_destroy(_r.qaAim);
+    else show_debug_message("QA destroyed aim check " + string(_r.aimOK));
+}

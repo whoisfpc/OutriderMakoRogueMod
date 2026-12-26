@@ -4,6 +4,8 @@
 
 ## 赤蜜与动作
 
+飞扑瞄准实例为 `o_player.dash_aim`，其 `target` 才是锁定目标。死亡处理 `process_player_dead` 销毁前者。Gyokuro 等敌人通过 `should_return_to_patrol_if_player_aim_to_me` 判断是否被锁定，见 [敌人瞄准保护](../Scripts/Fixes/EnemyAim.gml)。
+
 | 对话用词 | 文本号及标识 | 代码入口与判读 |
 | --- | --- | --- |
 | 赤蜜、红蜜、Red Nectar | 文本 8006，物品 37 | [掉落](../Reference/gml_GlobalScript_drop_functions.gml) 搜 `scr_get_drop_ame_chance`、`drop_ame`。库存和掉落常用 ame，涂抹效果常用 syrup。空库存提示 2035 |

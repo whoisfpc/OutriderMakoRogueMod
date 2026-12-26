@@ -34,6 +34,7 @@ $target=& "$PSScriptRoot/Patches/Room.ps1" $data $ctx $patch $Room $Smoke.IsPres
 & "$PSScriptRoot/Patches/Core.ps1" $data $patch $saveProfile $target $Smoke.IsPresent
 & "$PSScriptRoot/Patches/Debug.ps1" $patch $Room $Smoke.IsPresent
 & "$PSScriptRoot/Patches/Player.ps1" $patch $data $ctx
+& "$PSScriptRoot/Patches/Fixes.ps1" $patch $data $ctx
 & "$PSScriptRoot/Patches/Steam.ps1" $data $patch
 & "$PSScriptRoot/Patches/Monitor.ps1" $patch $Room $Smoke.IsPresent
 $result=$patch.Import()
@@ -44,6 +45,10 @@ $ctx=[UndertaleModLib.Decompiler.GlobalDecompileContext]::new($data)
 if ($data.Scripts.Count -ne 11019){throw "Unexpected script count. Check for added anonymous functions."}
 if ($data.GeneralInfo.FileName.Content -ne $saveProfile -or $data.GeneralInfo.Name.Content -ne $saveProfile -or $data.Extensions[0].Options[2].Value.Content -ne 'RW5hYmxlZA=='){throw 'Isolation check failed'}
 $qaRoom=$Smoke -and $Room -ne 'rm_title'
+$aimSource=Get-SourceText ($data.Code | Where-Object {$_.Name.Content -eq 'gml_GlobalScript_update_v2_functions'}) $ctx $data
+if ($aimSource -notmatch 'if \(!instance_exists\(o_player\.dash_aim\)\)\s*\{\s*return false;\s*\}\s*if \(o_player\.dash_aim\.target == arg0\)'){
+    throw 'Missing enemy aim guard'
+}
 foreach($name in 'o_title_menu_Step_0','o_sys_Create_0','o_steamworks_Create_0','o_player_Step_0','o_time_Step_1'){
     $code=Get-SourceText ($data.Code | Where-Object {$_.Name.Content -eq "gml_Object_$name"}) $ctx $data
     if($code -match '(?m)^\s*steam_set_achievement\('){throw 'Achievement call still active'}

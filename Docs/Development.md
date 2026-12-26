@@ -32,4 +32,6 @@ Tests/Regression.ps1 通过。rm_rekishi03 检查 Idle → Jump → Landing，rm
 
 ## Phase 2 · C3 回归
 
+死亡清理回归用例在 rm_iwato01 第二轮第 107、108 帧临时替换玩家瞄准引用，以 100% 概率调用 Gyokuro 使用的共用判定。检查未锁定和销毁后均返回 false，立即恢复真实引用。失败时不签发回执。此用例不模拟完整死亡动画和敌人状态切换。
+
 rm_rekishi03 在空中按 Y 时清空 QA 锁定，要求正常落地。rm_iwato01 第一轮保留 A → A → Y，第二轮 QA 在空中 Y 的帧将附近 o_ene_kulala 放到角色前方并指定为当前目标，之后由游戏自行处理飞扑、附着和撒蜜。Tests/Room/AssertPour.ps1 校验两轮事件的顺序与总数，包括第二轮仅一次 Y、库存 9 → 8、随后 X 进入 AttackTenchu。该测试不覆盖自然选敌、实际泼溅命中范围或实体手柄手感。
