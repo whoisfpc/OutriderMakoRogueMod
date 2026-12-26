@@ -17,6 +17,7 @@ Run.ps1 记录原版文件哈希，调用 Build.ps1，启动 TestGame 中的程�
 | Debug | 在标题 Step 之前安排快速进房，在消息管理器 Step 和 Draw GUI 末尾接入快捷键与显示，扩展 Condition 和临时免伤结束时的受击判断 |
 | Player | 在 Dash 计算水平和垂直速度前应用倍率 |
 | Steam | 为测试副本启用内嵌调试配置，移除已知成就写入调用 |
+| Monitor | o_time Begin Step 读取按钮，StateMachine.change_state 记录玩家转换，o_player Step 末尾采样资源及目标。Core 负责初始化，Debug 负责 GUI 拼接 |
 
 ## 模块边界
 

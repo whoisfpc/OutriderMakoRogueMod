@@ -1,0 +1,17 @@
+var _mon = json_parse("{}");
+global.rogue.mon = _mon;
+_mon.stats = false;
+_mon.inputs = false;
+_mon.recording = false;
+_mon.tick = 0;
+_mon.owner = noone;
+_mon.since = 0;
+_mon.actions = [];
+_mon.presses = [];
+_mon.down = array_create(4, false);
+_mon.flash = array_create(4, 0);
+_mon.letters = ["A","B","X","Y"];
+_mon.tag = "";
+_mon.notice = 0;
+_mon.statusDrawn = false;
+_mon.padDrawn = false;

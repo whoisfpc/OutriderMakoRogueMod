@@ -25,3 +25,7 @@
 ## Phase 1.5 验收记录
 
 基线为 f6bda1d。菜单、快速进入 rm_rekishi03、两个战斗 QA 包和菜单 QA 包的 SHA-256 均与改造前一致。rm_rekishi03、rm_iwato01、rm_title 三次运行分别为 9.48、9.61、6.66 秒，均成功退出。默认菜单版已恢复。
+
+## Phase 1.6 回归记录
+
+Tests/Regression.ps1 通过。rm_rekishi03 检查 Idle → Jump → Landing，rm_iwato01 检查飞扑、附着、撒蜜窗口、回到附着及扣蜜。两个区域和标题测试分别耗时 9.78、9.70、6.80 秒。检查 F7/F8 绘制、F9 日志起止和三者独立关闭。QA 在玩家更新之前模拟输入计数，未强制切换状态。面键显示另行模拟，因此不覆盖真实设备映射。房间测试会更新 QA 目录下的 monitor.png，日志详见 [监视器](Monitor.md)。

@@ -5,7 +5,7 @@ if (_r.stage == 1 && _r.ticks == 60 && room == _r.target) {
     scr_save_game();
     global.game.restart_x = -999;
     scr_load_game(1, false);
-    if (_r.drawn && _r.configOK && global.game.restart_x == o_player.x && global.game.restart_room == room) {
+    if (_r.monitorOK && _r.mon.independent && !_r.mon.inputs && !_r.mon.stats && !_r.mon.recording && _r.drawn && _r.configOK && global.game.restart_x == o_player.x && global.game.restart_room == room) {
         var _out = file_text_open_write("phase1.txt");
         file_text_write_string(_out,room_get_name(room) + "|" + string(_r.dash) + "|" + working_directory);
         file_text_close(_out);

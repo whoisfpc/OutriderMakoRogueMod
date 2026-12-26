@@ -14,7 +14,7 @@ if (_r.panel) {
     draw_set_color($FFFFFF);
     draw_text(15, 32, "F2 God " + (_r.god ? "ON" : "OFF") + "    F3 HP + POW    F5 Reload");
     draw_text(15, 52, "Dash x" + string(_r.dash) + (_r.target != -1 ? "    F6 Reset room" : "    Story sandbox"));
-    draw_text(15, 72, _r.msg);
+    draw_text_transformed(15, 72, _r.msg, min(1,325/max(1,string_width(_r.msg))),1,0);
     draw_set_color(_c);
     draw_set_alpha(_a);
     draw_set_halign(_h);

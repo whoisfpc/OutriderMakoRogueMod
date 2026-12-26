@@ -2,6 +2,7 @@
 param([string]$Room,[switch]$Smoke,[switch]$Audit)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Tools/Project.ps1"
+. "$PSScriptRoot/Tools/Monitor.ps1"
 $timer=[Diagnostics.Stopwatch]::StartNew()
 $test=Join-Path $PSScriptRoot TestGame
 $qa=Join-Path $env:LOCALAPPDATA OutriderMakoRogueQA
@@ -19,6 +20,8 @@ $buildTime=$timer.Elapsed.TotalSeconds
 $line=$Room
 $start=[DateTime]::UtcNow
 $log="$PSScriptRoot/Build/game.log"
+$offset=if(Test-Path $log){(Get-Item $log).Length}else{0}
+$session=if($Smoke){"qa-$Room"}else{"combat-"+(Get-Date -Format 'yyyyMMdd-HHmmss-fff')}
 try {
     $style=if ($Smoke){'Hidden'}else{'Normal'}
     $p=Start-Process -FilePath "$test/OutriderMako.exe" -WorkingDirectory $test -ArgumentList "-output `"$log`"" -WindowStyle $style -PassThru
@@ -28,15 +31,26 @@ try {
             throw "Timeout. Inspect PID $($p.Id) and $log"
         }
     } else {
-        Write-Host "Game running. F1 panel, F2 god, F3 HP/POW, F5 reload. Log: $log"
+        Write-Host "Game running. F1 panel, F2 god, F3 HP/POW, F5 reload, F7 player, F8 pad, F9 log. Log: $log"
         $p.WaitForExit()
     }
+    $events=@(Export-MonitorEvents $log $offset "$PSScriptRoot/Build/Logs" $session)
     if($p.ExitCode -ne 0){throw "Runner failed: $($p.ExitCode). See $log"}
     if ($Smoke){
         $files=@('phase1.txt')
         $expected="rm_title|menu|$test\"
         if ($Room -ne 'rm_title'){
             $files+='outridermako_save1.dat'
+            $patterns=@('\|START$','\|STATE\|Idle\|Jump\|','\|PRESS\|A$','\|NECTAR\|','\|TARGET\|','\|STOP$')
+            if ($Room -eq 'rm_iwato01'){
+                $patterns+=@('\|Jump\|Dash\|','\|Dash\|Cling\|','\|Cling\|AttackPourSyrup\|','\|NECTAR\|9$','\|WINDOW\|WAIT$','\|WINDOW\|OPEN$','\|PRESS\|Y$','\|AttackPourSyrup\|Cling\|')
+            } elseif ($Room -eq 'rm_rekishi03'){
+                $patterns+='\|STATE\|Jump\|Landing\|'
+            }
+            foreach ($pattern in $patterns){
+                if (!($events -match $pattern)){throw "Missing QA event: $pattern"}
+            }
+            if (($events -match '\|START$').Count -ne 1 -or $events[-1] -notmatch '\|STOP$'){throw 'Unexpected log interval'}
             $expected="$Room|1.25|$test\"
         }
         foreach ($file in $files){

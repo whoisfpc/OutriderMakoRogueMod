@@ -33,3 +33,7 @@
 ## 维护
 
 新条目记录正式名、玩家别称、文本与代码编号的类别、稳定搜索词、调用入口和证据范围。版本变更时按文本和调用关系重核。若存在同名或动作歧义，附上[画面取证索引](VisualChecks.md)中的编号。不要仅凭 UnknownEnum.Value_101 判断防水，其他枚举也可能使用 101。
+
+## Xbox 手柄与状态对照
+
+项目对话中的 A、B、X、Y 默认指 Xbox 面键。原版 [o_input Create](../Reference/gml_Object_o_input_Create_0.gml) 默认依次绑定跳跃／飞扑、副攻击、主攻击、交互／撒蜜。个性化配置见 [Option_Gamepad](../Reference/gml_GlobalScript_Option_Gamepad.gml)。[F8](Monitor.md) 显示实际面键，F7 显示生效的角色动作。

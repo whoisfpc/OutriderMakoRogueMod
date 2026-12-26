@@ -2,7 +2,7 @@
 
 [游戏术语与脚本索引](Docs/Glossary.md) · [通关反馈与改造方向](Docs/Playthrough.md) · [画面取证索引](Docs/VisualChecks.md)
 
-## Phase 1.5 开发版
+## Phase 1.6 开发版
 
 [项目架构](Docs/Architecture.md) · [设计思路与决策](Docs/Design.md) · [开发与验收标准](Docs/Development.md) · [原版代码入口](Docs/GameArchitecture.md) · [协作约定](AGENTS.md)
 
@@ -24,6 +24,8 @@ Run.ps1 等待游戏退出，并比较 Steam 原版 data.win 与原版存档目�
 
 ### 操作
 
+[战斗监视器验收指南](Docs/Monitor.md) · 新增功能默认关闭，使用键盘控制监视器，手柄按原设置游玩。
+
 | 快捷键 | 行为 |
 | --- | --- |
 | F1 | 显示或隐藏英文调试面板，显示房间名、无敌状态、冲刺倍率和消息 |
@@ -31,6 +33,9 @@ Run.ps1 等待游戏退出，并比较 Steam 原版 data.win 与原版存档目�
 | F3 | 回满 HP 和 POW |
 | F5 | 从 TestGame/rogue.json 读取配置，面板显示是否成功 |
 | F6 | 快速进房模式下重新加载当前房间，返回开发出生点，保留局内进度。载具或缺少出生点时禁用 |
+| F7 | 玩家状态、动作帧数、生命、能量、赤蜜和附着条件 |
+| F8 | Xbox 面键、最近四次输入和五个动作的历史 |
+| F9 | 开关事件日志。通过 Run.ps1 退出后导出到 Build/Logs |
 
 F2、F3、F6 仅在可操作且未暂停、未切换场景时生效。配置文件首次构建时从 Config/rogue.json 复制，后续构建保留修改。用 UTF-8 保存以下内容，按 F5 后从下一次冲刺开始生效。dash_multiplier 范围为 0.5 到 2，默认 1。无效值保留上次生效的倍率。
 

@@ -35,6 +35,7 @@ $target=& "$PSScriptRoot/Patches/Room.ps1" $data $ctx $patch $Room $Smoke.IsPres
 & "$PSScriptRoot/Patches/Debug.ps1" $patch $Room $Smoke.IsPresent
 & "$PSScriptRoot/Patches/Player.ps1" $patch
 & "$PSScriptRoot/Patches/Steam.ps1" $data $patch
+& "$PSScriptRoot/Patches/Monitor.ps1" $patch $Room $Smoke.IsPresent
 $result=$patch.Import()
 if(!$result.Successful){throw ($result.Errors | Out-String)}
 Write-GameData "$PSScriptRoot/Build/rogue.win" $data
@@ -42,9 +43,14 @@ $data=Read-GameData "$PSScriptRoot/Build/rogue.win"
 $ctx=[UndertaleModLib.Decompiler.GlobalDecompileContext]::new($data)
 if ($data.Scripts.Count -ne 11019){throw "Unexpected script count. Check for added anonymous functions."}
 if ($data.GeneralInfo.FileName.Content -ne $saveProfile -or $data.GeneralInfo.Name.Content -ne $saveProfile -or $data.Extensions[0].Options[2].Value.Content -ne 'RW5hYmxlZA=='){throw 'Isolation check failed'}
-foreach($name in 'o_title_menu_Step_0','o_sys_Create_0','o_steamworks_Create_0'){
+$qaRoom=$Smoke -and $Room -ne 'rm_title'
+foreach($name in 'o_title_menu_Step_0','o_sys_Create_0','o_steamworks_Create_0','o_player_Step_0','o_time_Step_1'){
     $code=Get-SourceText ($data.Code | Where-Object {$_.Name.Content -eq "gml_Object_$name"}) $ctx $data
     if($code -match '(?m)^\s*steam_set_achievement\('){throw 'Achievement call still active'}
+    if ($name -in 'o_player_Step_0','o_time_Step_1'){
+        if (($code -match 'qaButton') -ne $qaRoom){throw "QA input isolation mismatch in $name"}
+        if ($code -notmatch 'global\.rogue\.mon'){throw "Missing monitor in $name"}
+    }
     if($name -like 'o_title*' -and $code -notmatch 'scr_dev_setup'){throw 'Missing quick launch'}
     if($name -like 'o_sys*' -and $code -notmatch 'rogue'){throw 'Missing mod init'}
 }
