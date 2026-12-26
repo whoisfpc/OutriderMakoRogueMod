@@ -15,7 +15,8 @@ Run.ps1 记录原版文件哈希，调用 Build.ps1，启动 TestGame 中的程�
 | Room | 检查房间、区域订单、开发出生点，调整 scr_dev_setup，返回目标房间或 -1 |
 | Core | 设置两个游戏名称字段，在 o_sys Create 末尾初始化 global.rogue |
 | Debug | 在标题 Step 之前安排快速进房，在消息管理器 Step 和 Draw GUI 末尾接入快捷键与显示，扩展 Condition 和临时免伤结束时的受击判断 |
-| Player | 在 Dash 计算水平和垂直速度前应用倍率 |
+| Player | Jump 处理空中交互，Cling 判断到达目标并执行一次撒蜜。仅开发构建额外调整 Dash 速度倍率 |
+| Fixes | 在 update_v2_functions 的敌人瞄准判定中处理死亡时失效的飞扑瞄准实例 |
 | Steam | 为测试副本启用内嵌调试配置，移除已知成就写入调用 |
 | Monitor | o_time Begin Step 读取按钮，StateMachine.change_state 记录玩家转换，o_player Step 末尾采样资源及目标。Core 负责初始化，Debug 负责 GUI 拼接 |
 

@@ -1,13 +1,14 @@
 # 存档隔离
 
-scr_memory_save 记录房间实例状态。scr_save_game 和 scr_load_game 使用 outridermako_save<槽位>.dat，scr_save_laps 另存周目数据。save_load_functions 处理 ini 和版本文件。QA 已实测同进程读写。跨进程续玩、死亡重开和跨区域连续传送尚未覆盖。
+scr_memory_save 记录房间实例状态。scr_save_game 和 scr_load_game 使用 outridermako_save<槽位>.dat，scr_save_laps 另存周目数据。save_load_functions 处理 ini 和版本文件。QA 已实测同进程读写。[0.1.0 正式版](Release.md#测试记录) 已在夜垂岩户保存、退出并由新进程读档进房，起点为导入的测试进度。从空槽开局、死亡重开和跨区域连续传送尚未完整覆盖。
 
 ## 数据生命周期
 
 | 用途 | LocalAppData 子目录 | 写入约定 |
 | --- | --- | --- |
 | 原版 | OutriderMako | 仅核对文件内容 |
-| 菜单 | OutriderMakoRogue | 玩家自行管理槽位 |
+| 0.1.0 正式版 | OutriderMakoRogueMod | 槽 1 已有进度，卸载保留。不得作为自动化目标 |
+| 开发版菜单 | OutriderMakoRogue | 玩家自行管理槽位 |
 | 快速进房 | OutriderMakoRogueQuick | 默认选择 1，不继承菜单版进度 |
 | 自动化 | OutriderMakoRogueQA | 战斗 QA 反复覆盖槽位 1 和 qa.json |
 
