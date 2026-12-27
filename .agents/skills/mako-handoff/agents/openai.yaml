@@ -1,0 +1,7 @@
+interface:
+  display_name: "真子阶段交接"
+  short_description: "核对项目进度和验收范围，更新交接文档并生成新会话提示词"
+  default_prompt: "请用 $mako-handoff 完成本轮项目交接，保留聊天并给出新会话提示词。"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,5 +1,9 @@
 # 项目协作约定
 
+## 阶段交接指令
+
+用户单独发送“阶段交接”、以“阶段交接”开头指定交接重点，或明确调用 `$mako-handoff` 时，读取并执行 [项目交接流程](.agents/skills/mako-handoff/SKILL.md)。只整理项目交接，保留当前聊天，并给出可复制的新会话提示词。询问指令用法、查询进度、继续开发时不触发。
+
 ## 工作范围
 
 - 使用中文与用户沟通。先读 Docs/Progress.md、README.md、Docs/Architecture.md 和本次涉及的系统文档，检查 git status 和近期提交。保留用户未提交的改动。

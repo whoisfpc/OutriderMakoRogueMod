@@ -8,6 +8,8 @@
 
 [开发进度与下次接续](Docs/Progress.md)
 
+结束本轮开发时，在本项目的 Codex 聊天中发送 **阶段交接** 或 `$mako-handoff`。也可附上下一会话的重点，例如“阶段交接，下次先讨论固定地图的怪物配置”。[交接流程](.agents/skills/mako-handoff/SKILL.md) 会更新项目记录、保留聊天并给出下一会话提示词。
+
 [游戏术语与脚本索引](Docs/Glossary.md) · [通关反馈与改造方向](Docs/Playthrough.md) · [画面取证索引](Docs/VisualChecks.md)
 
 ## Phase 2 · C3 快捷撒蜜试玩
