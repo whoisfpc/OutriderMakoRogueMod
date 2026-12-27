@@ -42,7 +42,9 @@ function New-SharedLayout($game,$qaData) {
     if (!(Test-Path -LiteralPath $appId)) {[IO.File]::WriteAllText($appId,'1072400')}
     $win = Join-Path $base 'Rogue QA.win'
     $temp = Join-Path $work ([guid]::NewGuid())
-    [IO.File]::Copy($qaData,$temp)
+    # Launch the recovered file, not the compiler output. Never use the installed game as a destination.
+    . "$PSScriptRoot/../Release/Delta.ps1"
+    $null=New-VerifiedDelta "$base/data.win" $qaData "$temp.omd" $temp
     [IO.File]::Move($temp,$win,$true)
     $layout = [pscustomobject]@{Base=$base; Cwd=$cwd; Win=$win; Hash=(Get-FileHash $qaData).Hash}
     Test-SharedLayout $layout

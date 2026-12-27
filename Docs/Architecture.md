@@ -49,3 +49,9 @@ Module.AddStrip 将等宽横排 PNG 追加到 Default 纹理组，每张图独�
 - 完整 GML 用 Module.AddScript 声明入口和函数，依赖事件上下文的代码保留为 GML 片段。对象事件用 QueuePrepend / QueueAppend。开发专用逻辑见 Patches/Development.cs，C3、死亡保护和 Steam 成就限制共用 Patches/Gameplay.cs。
 - 仅必须深入原版函数的修改用 Bind。对内存反编译结果统一 LF，核对整段 UTF-8 文本 SHA-256，再按原始行号（从 1 开始）插入或替换。行号对应当前原版和反编译器，升级须重新审核，不依赖 Reference 参与构建。Slot 只处理自有模板的唯一占位符。
 - 先登记 QA 模块，再按房间、核心、调试、玩家、死亡保护、Steam 和监视器顺序导入。发布版只调用 Release()，不登记 QA 或开发入口。
+
+## Phase 2.6B · 差分层
+
+Release/Delta 是独立 net10.0 项目，不引用 UMT。OMD1 文件头为 4 字节 ASCII 标记、原版与目标各 32 字节 SHA-256、8 字节小端目标长度。后续 Brotli 流记录块长度（小端 int16，负为复制，正为残差）、相对当前目标位置的原版偏移（int32）及必要的残差。每块至多 4096 字节，残差按小端 uint32 做模加减，尾部按字节处理。编码器按 FORM 段重置位置并在附近 256 KiB 内寻找匹配，解码器只读块指令，不依赖游戏格式。仅支持当前小于等于 512 MiB 的文件范围。
+
+PatchFile.Apply 先检查传入的补丁摘要和原版摘要，严格限制记录边界，写入同目录唯一临时文件，检查长度及最终摘要后无覆盖地改名。运行器只收到已验证的输出。共享 QA 用同一还原流程；普通 TestGame 仍直接加载编译结果。

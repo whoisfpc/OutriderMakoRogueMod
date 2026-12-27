@@ -85,3 +85,7 @@ F2、F3、F6 仅在可操作且未暂停、未切换场景时生效。配置文�
 ### 共享运行器实验
 
 关闭游戏后执行 `pwsh -File ./Tests/Regression.ps1 -SharedRunner`，额外验证项目副本能否用原版程序和资源加载另一个 .win。仅使用 QA 槽 1，不更新玩家安装包或 Steam 安装。见 [Phase 2.6A 结果](Docs/Release.md)。
+
+### 维护者差分实验
+
+`pwsh -File ./Release/Package.ps1 -Delta` 生成并回读验证 0.1.0 的实验补丁，不覆盖旧 ZIP。使用已有 G3MTool CLI 可选导出 .xdelta。详见 [发布验证](Docs/Release.md)。

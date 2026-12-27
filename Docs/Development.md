@@ -73,3 +73,9 @@ Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自
 ## Phase 2.6A · 共享运行器 QA
 
 运行 `pwsh -File ./Tests/Regression.ps1 -SharedRunner` 会在普通回归之外先运行共享版标题和两个战斗场景。单项示例为 `./Run.ps1 -Smoke -SharedRunner -Room rm_iwato01`，只允许与 -Smoke 同用。共享版仅在 Build/Shared Runner 内启动，保留 QA 槽 1 和原有回执、战斗、动画、退出及哈希检查。复用固定测试副本约需 239 MiB。SharedRunner.ps1 校验 28 个原版输入的清单摘要，校验不符时先检查版本和副本，不能仅修改摘要。验证细节见 Release.md。
+
+## Phase 2.6B · 验证步骤
+
+- `pwsh -File ./Tests/Delta/Check.ps1` 用人工生成的 FORM 样本验证插入 2 MiB 伪随机数据并复用后续 4 MiB 不变数据，检查重复构建、错误原版、错误补丁摘要、错误结果摘要、截断、拒绝覆盖和临时文件清理。
+- `pwsh -File ./Tests/Regression.ps1 -SharedRunner` 先通过 OMD1 还原三个共享 QA 场景并实际运行，再运行原有三场景，最后恢复菜单。QA 仍只用槽 1。
+- 可选对照在共享回归后运行 Check.ps1，传 -G3MTool 指定已有 CLI 或 -WindowsDelta 运行耗时较久的系统对照。可额外传 -ReleaseData 指向 Package.ps1 -Delta 在 Delta 目录上一级生成的 reference.win。完整副本仅作本机测试，禁止分发。
