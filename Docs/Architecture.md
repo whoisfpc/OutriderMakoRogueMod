@@ -31,3 +31,7 @@ Scripts/Core 管理初始化与配置加载，Scripts/Debug 管理标题、输�
 ## 关键取舍
 
 采用现有 PowerShell 和 UndertaleModLib，避免额外安装构建工具。每次从已校验的原版重新构建，防止多次注入。独立目录减少测试污染，但仍需检查 Steam 重定向和退出状态。历史验证见 [Phase 0](Phase0.md)。
+
+## Phase 2.5A · 独立 GML 脚本验证
+
+仅 -Smoke 构建用 CodeImportGroup.QueueReplace 注册 Tests/ScriptProbe.gml，使用独立全局脚本名。自动创建仅在登记该脚本时开启。回读逐项核对原版 11,019 个脚本名称与顺序，QA 只允许额外的 RogueQaState 和 rogue_qa_probe 两项，并检查其全局初始化入口只在 QA 出现。菜单与战斗分别从不同事件调用新增函数。现有构建直接加载本机 UndertaleModLib 0.9.2.0，无需 dotnet SDK。独立 C# 工具尚未实施。
