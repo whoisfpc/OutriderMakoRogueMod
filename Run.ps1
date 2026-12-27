@@ -1,5 +1,5 @@
 #requires -Version 7.6
-param([string]$Room,[switch]$Smoke,[switch]$Audit)
+param([string]$Room,[switch]$Smoke,[switch]$Audit,[switch]$AssetTest)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/Tools/Project.ps1"
 . "$PSScriptRoot/Tools/Monitor.ps1"
@@ -13,9 +13,10 @@ function Get-OriginalState {
     }
     (Get-FileHash "$game/data.win").Hash
 }
+if ($AssetTest -and !$Room){$Room='rm_iwato01'}
 if ($Smoke -and !$Room){$Room='rm_rekishi03'}
 $before=@(Get-OriginalState)
-& "$PSScriptRoot/Build.ps1" -Room $Room -Smoke:$Smoke -Audit:$Audit
+& "$PSScriptRoot/Build.ps1" -Room $Room -Smoke:$Smoke -Audit:$Audit -AssetTest:$AssetTest
 $buildTime=$timer.Elapsed.TotalSeconds
 $line=$Room
 $start=[DateTime]::UtcNow

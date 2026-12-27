@@ -1,6 +1,6 @@
 # Small deterministic pixel fixture, no source game assets.
-param($module)
-$file=Join-Path $PSScriptRoot '../../Build/qa-strip.png'
+param($module,[string]$draw)
+$file=Join-Path $PSScriptRoot '../Build/qa-strip.png'
 $bitmap=[Drawing.Bitmap]::new(32,16)
 try {
     for ($y=0;$y -lt 16;$y++){
@@ -13,4 +13,4 @@ try {
     $bitmap.Save($file,[Drawing.Imaging.ImageFormat]::Png)
 } finally { $bitmap.Dispose() }
 $module.AddStrip($file,'spr_rogue_qa',2,10)
-$module.AddGuiObject('o_rogue_qa','spr_rogue_qa','Tests/Assets/Draw')
+$module.AddGuiObject('o_rogue_qa','spr_rogue_qa',$draw)

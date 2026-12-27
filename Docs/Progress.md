@@ -6,6 +6,11 @@
 
 **存档保护。** 正式版槽 1 的一次性测试授权已用完，该槽已有进度。自动化只用 [QA 槽 1](SaveSystem.md)，不要把 QA 档重新复制到正式版。开发构建只更新 TestGame，不会更新已安装的 0.1.0。
 
+## 手动资产预览 · Add interactive four-times asset preview
+
+- 2.5D 提交 7119c36。使用 .\Run.ps1 -AssetTest，默认 rm_iwato01，独立目录 OutriderMakoRoguePreview。旧 PowerShell 锁住编译输出导致首次构建失败，改为新输出路径并按字节加载程序集，完整回归通过。
+- 已启动 TestGame 预览，日志确认两帧均调用四倍绘制。窗口画面、手柄及 F6 重进待用户确认。后续重建前先确认游戏已关闭。未改正式版。
+
 ## 阶段记录
 
 | 阶段 | 交付与验证 | 功能提交 |

@@ -28,11 +28,18 @@
 .\Run.ps1 -Room rm_rekishi03
 .\Run.ps1 -Room rm_iwato01
 
+# 手动预览资产，默认 rm_iwato01，也可指定 -Room rm_rekishi03
+.\Run.ps1 -AssetTest
+
 # 只构建，不启动。可省略 -Audit 跳过往返校验和反编译导出
 .\Build.ps1 -Audit
 ```
 
 Run.ps1 等待游戏退出，并比较 Steam 原版 data.win 与原版存档目录内文件的内容哈希。运行日志位于 Build/game.log。每次构建都会更新 TestGame 下的测试包。直接双击 exe 会使用上次构建的模式，建议始终用脚本启动。
+
+### 手动预览资产
+
+`-AssetTest` 在可见窗口运行，左下角显示四倍放大的红绿菱形（两帧，10 fps）。可自由操作，不模拟输入、不自动退出，不能与 `-Smoke` 同用。使用独立的 OutriderMakoRoguePreview 存档目录。退出后重新运行不带此参数的 Run.ps1 即恢复普通构建。
 
 ### 操作
 

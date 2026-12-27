@@ -13,6 +13,13 @@ try {
         if ($_.Exception.Message -ne 'Unsupported room: rm_invalid'){throw}
     }
     & "$root/Build.ps1" -Room rm_rekishi03
+    try {
+        & "$root/Build.ps1" -AssetTest -Smoke
+        throw 'Mixed preview and QA accepted'
+    } catch {
+        if ($_.Exception.Message -ne 'AssetTest and Smoke are mutually exclusive'){throw}
+    }
+    & "$root/Build.ps1" -AssetTest
     foreach ($room in 'rm_rekishi03','rm_iwato01','rm_title') {
         & "$root/Run.ps1" -Smoke -Room $room
     }

@@ -46,7 +46,7 @@ RogueQaState 通过 onEnter 写入种子、onStep 递增。QA 新增 4 个条目
 
 ## Phase 2.5C · 动画与对象
 
-仅两个战斗 Smoke 包通过 Tests/Assets/Strip.ps1 在 Build 生成红绿菱形 32×16 PNG，注册 10 fps 精灵和 GUI 对象。第一轮从对象 image_index 取动画帧，在左下角绘制，并在临时表面读回中心像素。红、绿均正确才允许重进房间后的存档测试签发回执。正常构建、菜单 QA 和发布版不加载测试素材。
+两个战斗 Smoke 包通过 Tools/PreviewStrip.ps1 在 Build 生成红绿菱形 32×16 PNG，注册 10 fps 精灵和 GUI 对象。第一轮从对象 image_index 取动画帧，在左下角绘制，并在临时表面读回中心像素。红、绿均正确才允许重进房间后的存档测试签发回执。正常构建、菜单 QA 和发布版不加载测试素材。
 
 ## 工具确认
 
@@ -65,3 +65,7 @@ RogueQaState 通过 onEnter 写入种子、onStep 递增。QA 新增 4 个条目
 | QA rm_title | 41DB601788A5 |
 
 发布副本另用 Release/Package.ps1 -VerifyOnly 验证。保留 2.5B 前直接从菜单退出时的崩溃记录，重启后成功不代表该问题已解决。
+
+## 手动资产预览
+
+Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自动进入手动存档。手动用 .\Run.ps1 -AssetTest 验收。预览与 QA 共用 Tools/PreviewStrip.ps1，手动模式只加载 Scripts/Debug/PreviewStep 和 PreviewDraw，不加载 Tests。查看左下角红绿两帧，手动操作、F6 重进房间后观察是否继续播放。日志 Asset preview: drew both frames at 4x 只证明提交两帧绘制调用，画面与手感需人工确认。

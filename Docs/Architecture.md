@@ -38,7 +38,7 @@ PowerShell 编排构建、测试与发布，C# 处理 GML 导入和原版接入�
 
 ## Phase 2.5B · 源码导入
 
-开发构建使用 .NET 10 SDK 编译 Tools/Compiler（本机 10.0.405），引用已有 UMT 0.9.2.0 的两个程序集，输出仅放 Build/Compiler。Module.AddScript 读取完整 GML 文件，显式登记函数和匿名方法的预期顺序。Module.Verify 对回读结果检查全部脚本和全局初始化入口。Tests/Modules.ps1 只在 -Smoke 注册测试模块。修改 C# 后从新 pwsh 进程构建，避免复用已加载的程序集。
+开发构建使用 .NET 10 SDK 编译 Tools/Compiler（本机 10.0.405），引用已有 UMT 0.9.2.0 的两个程序集，输出仅放 Build/Compiler。Module.AddScript 读取完整 GML 文件，显式登记函数和匿名方法的预期顺序。Module.Verify 对回读结果检查全部脚本和全局初始化入口。Tests/Modules.ps1 只在 -Smoke 注册测试模块。开发构建读取 Build/Compiler/sdk 中的 DLL 字节并从该程序集创建模块，避免交互式 PowerShell 锁住构建文件或复用旧类型。
 
 ## Phase 2.5C · 图像与对象
 

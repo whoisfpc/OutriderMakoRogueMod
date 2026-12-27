@@ -1,7 +1,9 @@
 #requires -Version 7.6
-param([switch]$Audit,[string]$Room,[switch]$Smoke)
+param([switch]$Audit,[string]$Room,[switch]$Smoke,[switch]$AssetTest)
+if ($AssetTest -and $Smoke){throw 'AssetTest and Smoke are mutually exclusive'}
+if ($AssetTest -and !$Room){$Room='rm_iwato01'}
 if ($Smoke -and !$Room){$Room='rm_rekishi03'}
-$saveProfile=if ($Smoke){'OutriderMakoRogueQA'} elseif ($Room){'OutriderMakoRogueQuick'} else {'OutriderMakoRogue'}
+$saveProfile=if ($AssetTest){'OutriderMakoRoguePreview'} elseif ($Smoke){'OutriderMakoRogueQA'} elseif ($Room){'OutriderMakoRogueQuick'} else {'OutriderMakoRogue'}
 $ErrorActionPreference='Stop'
 $u=(Get-Item "$PSScriptRoot/ThirdPartyTools/UndertaleModTool_v0.9.2.0-Windows").FullName
 foreach($lib in 'Underanalyzer','UndertaleModLib'){[void][Reflection.Assembly]::LoadFrom("$u/$lib.dll")}
@@ -29,14 +31,16 @@ if ($Audit){
     Write-Host "Byte-identical round trip. Decompiled $count entries."
 }
 $dll=& "$PSScriptRoot/Tools/Compiler.ps1"
-[void][Reflection.Assembly]::LoadFrom($dll)
-$module=[Rogue.Module]::new($PSScriptRoot,$data,$ctx)
+# Load this build by value so interactive shells neither lock nor reuse an old DLL.
+$compiler=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes($dll))
+$module=[Activator]::CreateInstance($compiler.GetType('Rogue.Module',$true),@($PSScriptRoot,$data,$ctx))
 $patch=$module.Patch
 if ($Smoke){& "$PSScriptRoot/Tests/Modules.ps1" $module $Room}
+if ($AssetTest){& "$PSScriptRoot/Tools/PreviewStrip.ps1" $module 'Scripts/Debug/PreviewDraw'}
 $target,$order=& "$PSScriptRoot/Patches/Room.ps1" $data $Room $Smoke.IsPresent
 $data.GeneralInfo.Name.Content=$saveProfile
 $data.GeneralInfo.FileName.Content=$saveProfile
-$module.Development($target,$order,$Smoke.IsPresent,($Room -eq 'rm_title'))
+$module.Development($target,$order,$Smoke.IsPresent,($Room -eq 'rm_title'),$AssetTest.IsPresent)
 $result=$patch.Import()
 if(!$result.Successful){throw ($result.Errors | Out-String)}
 Write-GameData "$PSScriptRoot/Build/rogue.win" $data
@@ -45,8 +49,9 @@ $ctx=[UndertaleModLib.Decompiler.GlobalDecompileContext]::new($data)
 $module.Verify($data)
 if ($data.GeneralInfo.FileName.Content -ne $saveProfile -or $data.GeneralInfo.Name.Content -ne $saveProfile -or $data.Extensions[0].Options[2].Value.Content -ne 'RW5hYmxlZA=='){throw 'Isolation check failed'}
 $qaRoom=$Smoke -and $Room -ne 'rm_title'
-if (($data.Sprites.Name.Content -contains 'spr_rogue_qa') -ne $qaRoom -or
-    ($data.GameObjects.Name.Content -contains 'o_rogue_qa') -ne $qaRoom){
+$hasStrip=$qaRoom -or $AssetTest
+if (($data.Sprites.Name.Content -contains 'spr_rogue_qa') -ne $hasStrip -or
+    ($data.GameObjects.Name.Content -contains 'o_rogue_qa') -ne $hasStrip){
     throw 'QA asset isolation mismatch'
 }
 $aimSource=Get-SourceText ($data.Code | Where-Object {$_.Name.Content -eq 'gml_GlobalScript_update_v2_functions'}) $ctx $data

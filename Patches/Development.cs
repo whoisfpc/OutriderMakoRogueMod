@@ -2,7 +2,7 @@ namespace Rogue;
 
 public sealed partial class Module
 {
-    public void Development(string target, int order, bool smoke, bool menu)
+    public void Development(string target, int order, bool smoke, bool menu, bool assetTest)
     {
         if (target != "-1")
             Bind("gml_GlobalScript_scr_dev_setup", "3219E6F108772B40E3CB1B21B1C510C07AD6EFE5534DADBF59547AF13128D36C",
@@ -19,6 +19,7 @@ public sealed partial class Module
         if (smoke && menu) title += Gml("Tests/Menu/MenuTest");
         Patch.QueuePrepend("gml_Object_o_title_menu_Step_0", title);
         var step = Slot(Gml("Scripts/Debug/Step"), "__RELOAD__", Gml("Scripts/Core/Reload"));
+        if (assetTest) step += Gml("Scripts/Debug/PreviewStep");
         if (battle) step += Gml("Tests/Room/Checks") + Gml("Tests/Save/RoundTrip");
         Patch.QueueAppend("gml_Object_o_sys_messagebox_mgr_Step_0", step);
         Patch.QueueAppend("gml_Object_o_sys_messagebox_mgr_Draw_64",
