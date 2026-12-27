@@ -9,7 +9,7 @@
 ## 手动资产预览 · Add interactive four-times asset preview
 
 - 2.5D 提交 7119c36。使用 .\Run.ps1 -AssetTest，默认 rm_iwato01，独立目录 OutriderMakoRoguePreview。旧 PowerShell 锁住编译输出导致首次构建失败，改为新输出路径并按字节加载程序集，完整回归通过。
-- 已启动 TestGame 预览，日志确认两帧均调用四倍绘制。窗口画面、手柄及 F6 重进待用户确认。后续重建前先确认游戏已关闭。未改正式版。
+- 已启动 TestGame 预览，日志确认两帧均调用四倍绘制。用户已确认游戏中可见测试图案，手柄及 F6 重进尚未确认。预览提交 39aad0a。Tools/PreviewStrip.ps1 构建时生成 Build/qa-strip.png，PNG 不受 Git 跟踪。后续重建前先确认游戏已关闭。未改正式版。
 
 ## 阶段记录
 
