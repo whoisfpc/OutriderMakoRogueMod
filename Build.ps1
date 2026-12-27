@@ -28,15 +28,10 @@ if ($Audit){
     }
     Write-Host "Byte-identical round trip. Decompiled $count entries."
 }
-$patch=[UndertaleModLib.Compiler.CodeImportGroup]::new($data,$ctx,$data.ToolInfo.DecompilerSettings)
-if ($data.Scripts.Count -ne 11019){throw 'Unexpected original script count'}
-$expectedScripts = @($data.Scripts | ForEach-Object { $_.Name.Content })
-if ($Smoke){
-    $expectedScripts += 'gml_Script_RogueQaState','gml_Script_rogue_qa_probe'
-    $patch.AutoCreateAssets=$true
-    $patch.QueueReplace('gml_GlobalScript_rogue_qa_probe',(Get-ModScript Tests/ScriptProbe))
-    $patch.AutoCreateAssets=$false
-}
+$null=& "$PSScriptRoot/Tools/Compiler.ps1"
+$module=[Rogue.Module]::new($PSScriptRoot,$data,$ctx)
+$patch=$module.Patch
+if ($Smoke){& "$PSScriptRoot/Tests/Modules.ps1" $module}
 # Queue patches in a stable order, then import once.
 $target=& "$PSScriptRoot/Patches/Room.ps1" $data $ctx $patch $Room $Smoke.IsPresent
 & "$PSScriptRoot/Patches/Core.ps1" $data $patch $saveProfile $target $Smoke.IsPresent
@@ -50,12 +45,7 @@ if(!$result.Successful){throw ($result.Errors | Out-String)}
 Write-GameData "$PSScriptRoot/Build/rogue.win" $data
 $data=Read-GameData "$PSScriptRoot/Build/rogue.win"
 $ctx=[UndertaleModLib.Decompiler.GlobalDecompileContext]::new($data)
-if ($data.Scripts.Count -ne $expectedScripts.Count){throw 'Unexpected script count'}
-for ($i=0; $i -lt $expectedScripts.Count; $i++){
-    if ($data.Scripts[$i].Name.Content -cne $expectedScripts[$i]){throw "Unexpected script at index $i"}
-}
-$probeEntries=@($data.GlobalInitScripts | Where-Object {$_.Code.Name.Content -eq 'gml_GlobalScript_rogue_qa_probe'})
-if ($probeEntries.Count -ne [int]$Smoke.IsPresent){throw 'QA global script isolation mismatch'}
+$module.Verify($data)
 if ($data.GeneralInfo.FileName.Content -ne $saveProfile -or $data.GeneralInfo.Name.Content -ne $saveProfile -or $data.Extensions[0].Options[2].Value.Content -ne 'RW5hYmxlZA=='){throw 'Isolation check failed'}
 $qaRoom=$Smoke -and $Room -ne 'rm_title'
 $aimSource=Get-SourceText ($data.Code | Where-Object {$_.Name.Content -eq 'gml_GlobalScript_update_v2_functions'}) $ctx $data

@@ -6,7 +6,8 @@ if (instance_exists(o_load_menu)) {
     var _menuFile = file_text_open_write("phase1.txt");
     file_text_write_string(_menuFile, "rm_title|menu|" + working_directory);
     file_text_close(_menuFile);
-    game_end();
+    global.rogue_completed = true;
+    game_restart();
     exit;
 }
 // Let the title settle before entering the save menu and exiting.

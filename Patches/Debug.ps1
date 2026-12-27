@@ -1,5 +1,6 @@
 param($patch,$Room,[bool]$Smoke)
 $title=Get-ModScript Scripts/Debug/Title
+if($Smoke){$title=(Get-ModScript Tests/AfterRestart)+$title}
 if($Smoke -and $Room -eq 'rm_title'){$title+=Get-ModScript Tests/Menu/MenuTest}
 $patch.QueuePrepend('gml_Object_o_title_menu_Step_0',$title)
 $step=(Get-ModScript Scripts/Debug/Step).Replace('__RELOAD__',(Get-ModScript Scripts/Core/Reload))

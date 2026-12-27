@@ -37,7 +37,7 @@ try {
     $events=@(Export-MonitorEvents $log $offset "$PSScriptRoot/Build/Logs" $session)
     if($p.ExitCode -ne 0){throw "Runner failed: $($p.ExitCode). See $log"}
     if ($Smoke){
-        $files=@('phase1.txt')
+        $files=@('phase1.txt','probe.txt')
         $expected="rm_title|menu|$test\"
         if ($Room -ne 'rm_title'){
             $files+='outridermako_save1.dat'
@@ -59,6 +59,7 @@ try {
         foreach ($file in $files){
             if(!(Test-Path "$qa/$file") -or (Get-Item "$qa/$file").LastWriteTimeUtc -lt $start){throw "Missing fresh $file"}
         }
+        if ((Get-Content "$qa/probe.txt" -Raw) -cne 'restart|121'){throw 'Post-restart call failed'}
         $line=Get-Content "$qa/phase1.txt" -Raw
         if($line -ne $expected){throw "Unexpected receipt: $line"}
     }
