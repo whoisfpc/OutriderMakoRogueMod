@@ -1,4 +1,5 @@
 #requires -Version 7.6
+param([switch]$SharedRunner)
 # This suite owns the QA profile only. Leave TestGame ready for normal play.
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
@@ -20,6 +21,11 @@ try {
         if ($_.Exception.Message -ne 'AssetTest and Smoke are mutually exclusive'){throw}
     }
     & "$root/Build.ps1" -AssetTest
+    if ($SharedRunner) {
+        foreach ($room in 'rm_title','rm_rekishi03','rm_iwato01') {
+            & "$root/Run.ps1" -SharedRunner -Smoke -Room $room
+        }
+    }
     foreach ($room in 'rm_rekishi03','rm_iwato01','rm_title') {
         & "$root/Run.ps1" -Smoke -Room $room
     }

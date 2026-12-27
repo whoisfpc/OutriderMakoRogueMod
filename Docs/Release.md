@@ -49,3 +49,15 @@
 ## Phase 2.5D · 维护者构建
 
 维护者使用 .NET 10 SDK。新打包流程将项目编译的 RogueCompiler.dll 放入包内 Tools，玩家端仍需原有 PowerShell 和 UMT，无需 SDK。运行 `pwsh -File ./Release/Package.ps1 -VerifyOnly` 在 Build 独立副本试装、卸载，并对照已验证的 0.1.0 data.win 哈希，不覆盖现有 ZIP，不部署到 Steam。旧版 ZIP 及其安装记录保持不变。
+
+## Phase 2.6A · 共享原版程序和资源（仅项目副本）
+
+Windows x64、Steam 1.396.3.0、运行时 2023.11.1.160、字节码 17。验证入口是 `pwsh -File ./Tests/Regression.ps1 -SharedRunner`。运行器参数采用本机实测结果，不假定其他游戏版本行为相同。
+
+- Build/Shared Runner/Game 内 28 个文件来自原版，先核对文件名和哈希，保留原版 data.win、options.ini（debug=Auto）及 DLL。新增同目录 Rogue QA.win，保留数据内嵌 Steamworks debug=Enabled、成就写入限制和隔离名称。调用同一份 OutriderMako.exe，以 -game 指定该文件的绝对路径。游戏报告 working_directory 是 Game。
+- 进程工作目录设为同级 Launcher，内含与原版 App ID 对应的 7 字节 steam_appid.txt。预实验确认工作目录设为 Game 时 Steamworks 在 Game 生成该文件，改为独立目录后文件位于 Launcher。验证布局未测试省略 App ID 文件时的原版 Auto 行为。
+- 标题和两个战斗房间均运行成功。控制台日志显示 Steam 可用，首次进入 o_sys 和重启时的 game_save_id 均指向 OutriderMakoRogueQA，版本文件和回执时间有效。两张 CSV 对应数组长度 1292 和 1206，两音频组报告已加载，标题与战斗曲目报告播放中。未通过听音验证。运行前后核对副本和真实安装、原版及正式版存档内容哈希。
+- 失败布局：单独将 .win 放在资源目录之外，分别尝试指定 -dir 和不指定，两次均返回 -1073741819，未产生当轮日志或新回执。这两次预实验保留 debug=Enabled 的外部配置，省略默认 data.win，不能推断所有外置方案都失败。共享目录测试首次只记录到标题曲目，因标记只允许记录一次，改为跟踪当前曲目切换后通过。
+- 0.1.0 现有安装额外占用 151,156,733 字节。按旧版 Mod 数据 99,372,532 字节估算，复用原版程序及资源可省约 49.4 MiB（约 34%）。仍需一份完整 Mod 数据，未计启动器、清单、补丁及安装临时空间。QA 的 Game 目录是测试用原版副本，不是玩家安装目录结构中的第二份游戏。
+
+尚未在真实安装中新增文件、设置 Steam 启动参数或验证无参数原版入口。下一步可将差分还原目标定为与 data.win 并列且不重名的文件，启动器使用独立工作目录。未来部署需确认 Steam 更新、版本不符时拒绝启动、卸载只删除自有文件、正式版存档兼容和双入口实测。

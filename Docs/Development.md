@@ -69,3 +69,7 @@ RogueQaState 通过 onEnter 写入种子、onStep 递增。QA 新增 4 个条目
 ## 手动资产预览
 
 Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自动进入手动存档。手动用 .\Run.ps1 -AssetTest 验收。预览与 QA 共用 Tools/PreviewStrip.ps1，手动模式只加载 Scripts/Debug/PreviewStep 和 PreviewDraw，不加载 Tests。查看左下角红绿两帧，手动操作、F6 重进房间后观察是否继续播放。日志 Asset preview: drew both frames at 4x 只证明提交两帧绘制调用，画面与手感需人工确认。
+
+## Phase 2.6A · 共享运行器 QA
+
+运行 `pwsh -File ./Tests/Regression.ps1 -SharedRunner` 会在普通回归之外先运行共享版标题和两个战斗场景。单项示例为 `./Run.ps1 -Smoke -SharedRunner -Room rm_iwato01`，只允许与 -Smoke 同用。共享版仅在 Build/Shared Runner 内启动，保留 QA 槽 1 和原有回执、战斗、动画、退出及哈希检查。复用固定测试副本约需 239 MiB。SharedRunner.ps1 校验 28 个原版输入的清单摘要，校验不符时先检查版本和副本，不能仅修改摘要。验证细节见 Release.md。

@@ -1,5 +1,6 @@
 #requires -Version 7.6
-param([switch]$Audit,[string]$Room,[switch]$Smoke,[switch]$AssetTest)
+param([switch]$Audit,[string]$Room,[switch]$Smoke,[switch]$AssetTest,[switch]$SharedRunner)
+if ($SharedRunner -and !$Smoke){throw 'SharedRunner requires -Smoke'}
 if ($AssetTest -and $Smoke){throw 'AssetTest and Smoke are mutually exclusive'}
 if ($AssetTest -and !$Room){$Room='rm_iwato01'}
 if ($Smoke -and !$Room){$Room='rm_rekishi03'}
@@ -35,7 +36,7 @@ $dll=& "$PSScriptRoot/Tools/Compiler.ps1"
 $compiler=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes($dll))
 $module=[Activator]::CreateInstance($compiler.GetType('Rogue.Module',$true),@($PSScriptRoot,$data,$ctx))
 $patch=$module.Patch
-if ($Smoke){& "$PSScriptRoot/Tests/Modules.ps1" $module $Room}
+if ($Smoke){& "$PSScriptRoot/Tests/Modules.ps1" $module $Room $SharedRunner.IsPresent}
 if ($AssetTest){& "$PSScriptRoot/Tools/PreviewStrip.ps1" $module 'Scripts/Debug/PreviewDraw'}
 $target,$order=& "$PSScriptRoot/Patches/Room.ps1" $data $Room $Smoke.IsPresent
 $data.GeneralInfo.Name.Content=$saveProfile
