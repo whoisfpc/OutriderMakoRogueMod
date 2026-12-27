@@ -6,32 +6,17 @@ function Build-DeltaTool {
     (Get-Item "$out/bin/RogueDelta/release/RogueDelta.dll").FullName
 }
 
-function New-VerifiedDelta($basis,$target,$patch,$output,[string]$G3MTool) {
+function New-VerifiedDelta($basis,$target,$patch,$output) {
     if ((Test-Path -LiteralPath $patch) -or (Test-Path -LiteralPath $output)){throw 'Delta destinations must be new'}
     $expectedTarget=(Get-FileHash -LiteralPath $target).Hash
-    if (!$G3MTool){$cli=Build-DeltaTool}
+    $cli=Build-DeltaTool
     $timer=[Diagnostics.Stopwatch]::StartNew()
-    if ($G3MTool){
-        # Suppress VCD_APPHEADER, which otherwise contains local absolute paths.
-        & $G3MTool execute xdelta -- -e -9 -A -s $basis $target $patch | Out-Host
-    } else {
-        dotnet $cli create $basis $target $patch
-    }
+    dotnet $cli create $basis $target $patch
     if ($LASTEXITCODE){throw 'Delta encoding failed'}
     $encode=$timer.ElapsedMilliseconds
     $hash=(Get-FileHash -LiteralPath $patch).Hash
-    if ($G3MTool){
-        $header=Get-Content -LiteralPath $patch -AsByteStream -TotalCount 5
-        if ($header.Count -ne 5 -or ($header[0..3] -join ',') -ne '214,195,196,0' -or ($header[4] -band 4)){
-            throw 'Expected VCDIFF without application header'
-        }
-    }
     $timer.Restart()
-    if ($G3MTool){
-        & $G3MTool xpatch apply $basis $patch $output --json | Out-Host
-    } else {
-        dotnet $cli apply $basis $patch $hash $output
-    }
+    dotnet $cli apply $basis $patch $hash $output
     if ($LASTEXITCODE){throw 'Delta decoding failed'}
     $decode=$timer.ElapsedMilliseconds
     if ((Get-FileHash -LiteralPath $output).Hash -ne $expectedTarget){throw 'Restored file differs from target'}

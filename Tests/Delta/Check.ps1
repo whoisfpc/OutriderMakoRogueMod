@@ -1,5 +1,5 @@
 #requires -Version 7.6
-param([string]$G3MTool,[switch]$WindowsDelta,[string]$ReleaseData)
+param([switch]$WindowsDelta,[string]$ReleaseData)
 $ErrorActionPreference='Stop'
 $repo=Split-Path (Split-Path $PSScriptRoot)
 . "$repo/Release/Delta.ps1"
@@ -58,7 +58,7 @@ if ($LASTEXITCODE -ne 1 -or (Test-Path "$dir/truncated.win") -or (Get-ChildItem 
 }
 Write-Host 'PASS truncated data'
 
-if ($G3MTool -or $WindowsDelta){
+if ($WindowsDelta -or $ReleaseData){
     # Use only fixtures from a verified build, never installed game data.
     if ($WindowsDelta){Add-Type -Path "$PSScriptRoot/WindowsDelta.cs"}
     $basis="$repo/Build/Shared Runner/Game/data.win"
@@ -70,7 +70,6 @@ if ($G3MTool -or $WindowsDelta){
         if ($sample -eq 'release' -and (Get-FileHash $target).Hash -ne 'D0B9DD523706C9A0D01136600E6F3112B6D331CF8E611E3CD0656C685324063C'){throw 'Wrong release fixture'}
         $path="$dir/$sample"
         $null=New-VerifiedDelta $basis $target "$path.omd" "$path.omd.win"
-        if ($G3MTool){$null=New-VerifiedDelta $basis $target "$path.xdelta" "$path.xdelta.win" $G3MTool}
         if ($WindowsDelta){
             $timer=[Diagnostics.Stopwatch]::StartNew()
             [Rogue.Delta.WindowsDelta]::Create($basis,$target,"$path.pa")

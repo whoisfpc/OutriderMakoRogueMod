@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>0.1.0</Version>
+    <RestoreSources>$(MSBuildProjectDirectory)</RestoreSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Delta/PatchFile.cs;../Delta/Residual.cs" />
+    <EmbeddedResource Include="$(PayloadDir)/RogueMod-$(Version)/base.json" LogicalName="base.json" />
+    <EmbeddedResource Include="$(PayloadDir)/Delta/RogueMod-$(Version).omd" LogicalName="release.omd" />
+    <InternalsVisibleTo Include="LauncherTests" />
+  </ItemGroup>
+</Project>

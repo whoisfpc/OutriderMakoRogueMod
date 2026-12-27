@@ -1,6 +1,6 @@
 #requires -Version 7.6
-param([switch]$VerifyOnly,[switch]$Delta,[string]$G3MTool)
-if ($G3MTool -and !$Delta){throw 'Use -Delta with -G3MTool'}
+param([switch]$VerifyOnly,[switch]$Delta,[switch]$Launcher)
+if ($Launcher){$Delta=$true}
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot
 . "$repo/Tools/Project.ps1"
@@ -42,9 +42,6 @@ if ($Delta) {
     }
     $export=(New-Item -Type Directory "$work/Delta").FullName
     $patches=@(New-VerifiedDelta $original $target "$export/$version.omd" "$work/reference.win")
-    if ($G3MTool) {
-        $patches+=New-VerifiedDelta $original $target "$export/$version.xdelta" "$work/xdelta.win" $G3MTool
-    }
     if ((Get-FileHash $original).Hash -ne $expected -or (Get-FileHash $target).Hash -ne $targetHash){throw 'Fixture changed'}
     [ordered]@{version=$version;original=$expected;target=$targetHash;patches=$patches} |
         ConvertTo-Json -Depth 4 | Set-Content "$export/manifest.json"
@@ -52,6 +49,7 @@ if ($Delta) {
 & "$pkg/Install.ps1" -GameDir $fixture -Uninstall
 if ($Delta){
     Write-Host "Verified experimental patches: $export"
+    if ($Launcher){& "$PSScriptRoot/BuildLauncher.ps1" -Work $work}
     return
 }
 if ($VerifyOnly) {

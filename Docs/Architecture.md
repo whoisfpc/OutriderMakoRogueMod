@@ -55,3 +55,9 @@ Module.AddStrip 将等宽横排 PNG 追加到 Default 纹理组，每张图独�
 Release/Delta 是独立 net10.0 项目，不引用 UMT。OMD1 文件头为 4 字节 ASCII 标记、原版与目标各 32 字节 SHA-256、8 字节小端目标长度。后续 Brotli 流记录块长度（小端 int16，负为复制，正为残差）、相对当前目标位置的原版偏移（int32）及必要的残差。每块至多 4096 字节，残差按小端 uint32 做模加减，尾部按字节处理。编码器按 FORM 段重置位置并在附近 256 KiB 内寻找匹配，解码器只读块指令，不依赖游戏格式。仅支持当前小于等于 512 MiB 的文件范围。
 
 PatchFile.Apply 先检查传入的补丁摘要和原版摘要，严格限制记录边界，写入同目录唯一临时文件，检查长度及最终摘要后无覆盖地改名。运行器只收到已验证的输出。共享 QA 用同一还原流程；普通 TestGame 仍直接加载编译结果。
+
+## Phase 2.6C · 启动器
+
+Release/Launcher 为 net10.0-windows WinForms 项目，编译复用 PatchFile 和 Residual。Steam.cs 从注册表、libraryfolders.vdf 和 appmanifest_1072400.acf 查找游戏。Program.cs 负责界面与进程启动，Installation.cs 负责原版和安装状态校验、安装、更新、卸载及启动参数。原版用 Steam URI，Mod 用原版 EXE 和两个独立参数 `-game`、Mod 数据绝对路径，进程工作目录为游戏下的 RogueLauncher。
+
+打包时锁定 base.json 和补丁摘要。启动时不读取外置清单。安装先在游戏目录下的临时目录还原并复核，首次安装拒绝覆盖，更新仅允许已知旧摘要并用 File.Replace 替换。卸载只删除已确认的文件，不递归删除目录。异常时尝试回退，断电后不自动接管残留文件。

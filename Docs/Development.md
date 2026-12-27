@@ -78,4 +78,12 @@ Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自
 
 - `pwsh -File ./Tests/Delta/Check.ps1` 用人工生成的 FORM 样本验证插入 2 MiB 伪随机数据并复用后续 4 MiB 不变数据，检查重复构建、错误原版、错误补丁摘要、错误结果摘要、截断、拒绝覆盖和临时文件清理。
 - `pwsh -File ./Tests/Regression.ps1 -SharedRunner` 先通过 OMD1 还原三个共享 QA 场景并实际运行，再运行原有三场景，最后恢复菜单。QA 仍只用槽 1。
-- 可选对照在共享回归后运行 Check.ps1，传 -G3MTool 指定已有 CLI 或 -WindowsDelta 运行耗时较久的系统对照。可额外传 -ReleaseData 指向 Package.ps1 -Delta 在 Delta 目录上一级生成的 reference.win。完整副本仅作本机测试，禁止分发。
+- 可选对照在共享回归后运行 Check.ps1，传 -WindowsDelta 运行耗时较久的系统对照。可额外传 -ReleaseData 指向 Package.ps1 -Delta 在 Delta 目录上一级生成的 reference.win。完整副本仅作本机测试，禁止分发。
+
+## Phase 2.6C · 生成与检查启动器
+
+使用本机 .NET 10 SDK 10.0.405。经用户授权从微软 NuGet 取得 Microsoft.NETCore.App.Runtime.win-x64、Microsoft.WindowsDesktop.App.Runtime.win-x64、Microsoft.NET.ILLink.Tasks 三个 10.0.16 nupkg，已核验签名。放入 Build/LauncherFeed，构建只从该目录还原至 Build/LauncherPackages。更换或补充依赖需先确认。
+
+关闭游戏后执行 `pwsh -File ./Release/Package.ps1 -Launcher`。记下输出的 Build/<GUID> 路径，用 `pwsh -File ./Tests/Launcher/Check.ps1 -Work '该路径'` 在新建的嵌套副本验证。可用 `./Release/BuildLauncher.ps1 -Work '该路径'` 仅重建启动器。界面截图在该路径的 launcher.png。测试覆盖多库定位、安装、两种启动参数、模拟旧版本升级、文件冲突、原版变更和卸载，不实际启动正式游戏。另跑差分测试和共享回归。
+
+升级时同步维护发行版本、原版清单、补丁和还原目标摘要，并将已发布的轻量版目标摘要加入 Installation 的旧版集合。重新核验 28 个原版文件和新目标，禁止直接信任外部清单。

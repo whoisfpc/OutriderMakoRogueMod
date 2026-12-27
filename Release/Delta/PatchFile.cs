@@ -56,8 +56,13 @@ public static class PatchFile
     // The installer must supply the expected patch hash from a trusted release.
     public static void Apply(string basis, string patch, string patchHash, string destination)
     {
-        using var source = File.OpenRead(basis);
         using var delta = File.OpenRead(patch);
+        Apply(basis, delta, patchHash, destination);
+    }
+
+    public static void Apply(string basis, Stream delta, string patchHash, string destination)
+    {
+        using var source = File.OpenRead(basis);
         Require(source.Length <= MaxSize && delta.Length <= MaxSize, "File too large");
         Require(Hash(delta).AsSpan().SequenceEqual(Convert.FromHexString(patchHash)), "Wrong patch hash");
         using var header = new BinaryReader(delta);

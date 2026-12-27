@@ -88,4 +88,4 @@ F2、F3、F6 仅在可操作且未暂停、未切换场景时生效。配置文�
 
 ### 维护者差分实验
 
-`pwsh -File ./Release/Package.ps1 -Delta` 生成并回读验证 0.1.0 的实验补丁，不覆盖旧 ZIP。使用已有 G3MTool CLI 可选导出 .xdelta。详见 [发布验证](Docs/Release.md)。
+`pwsh -File ./Release/Package.ps1 -Delta` 生成并回读验证 0.1.0 的实验补丁，不覆盖旧 ZIP。改用 `-Launcher` 可生成 Windows x64 自包含图形启动器，内置 OMD1 补丁。当前只在项目副本验证，尚未公开发布。详见 [发布验证](Docs/Release.md)。
