@@ -132,7 +132,7 @@ sealed class LauncherForm : Form
             await Task.Run(game.Verify);
             valid = true;
             (status.Text, primary.Text, string hint) = state switch {
-                State.Current => ("已安装  ·  0.1.0", "启动 Mod", "请保持 Steam 在线。Mod 使用独立存档，测试版不写入成就。"),
+                State.Current => ($"已安装  ·  {Installation.Release.Version}", "启动 Mod", "请保持 Steam 在线。Mod 使用独立存档，测试版不写入成就。"),
                 State.Older => ("有可用更新", "更新 Mod", "使用内置补丁升级，保留独立存档。"),
                 State.Missing => ("尚未安装", "安装 Mod", "需要约 95 MiB 空间。保留原版文件，Mod 使用独立存档。"),
                 _ => ("文件冲突", "安装 Mod", "请检查 OutriderMakoRogue.win，未知文件不会被覆盖。")
@@ -162,6 +162,6 @@ sealed class LauncherForm : Form
         using var small = new Font("Segoe UI",10,FontStyle.Bold);
         g.DrawString("OUTRIDER  /  MAKO",small,paper,31,20);
         g.DrawString("Rogue Mod",title,paper,26,39);
-        g.DrawString("v0.1.0     /     Steam   1.396.3.0",small,paper,31,100);
+        g.DrawString($"v{Installation.Release.Version}     /     Steam   {Installation.Release.GameVersion}",small,paper,31,100);
     }
 }

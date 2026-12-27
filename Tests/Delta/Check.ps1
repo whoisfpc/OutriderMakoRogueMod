@@ -67,7 +67,7 @@ if ($WindowsDelta -or $ReleaseData){
     foreach ($sample in 'release','battle'){
         if ($sample -eq 'release' -and !$ReleaseData){continue}
         $target=if ($sample -eq 'release'){$ReleaseData}else{"$repo/Build/Shared Runner/Game/Rogue QA.win"}
-        if ($sample -eq 'release' -and (Get-FileHash $target).Hash -ne 'D0B9DD523706C9A0D01136600E6F3112B6D331CF8E611E3CD0656C685324063C'){throw 'Wrong release fixture'}
+        if ($sample -eq 'release' -and (Get-FileHash $target).Hash -ne $release.Target){throw 'Wrong release fixture'}
         $path="$dir/$sample"
         $null=New-VerifiedDelta $basis $target "$path.omd" "$path.omd.win"
         if ($WindowsDelta){

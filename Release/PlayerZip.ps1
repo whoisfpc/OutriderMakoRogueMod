@@ -2,15 +2,17 @@
 param([Parameter(Mandatory)][string]$LauncherDir,[string]$OutputDir=$LauncherDir)
 $ErrorActionPreference='Stop'
 $dir=(Get-Item -LiteralPath $LauncherDir).FullName
+. "$PSScriptRoot/../Tools/Project.ps1"
 $packages=Join-Path (Split-Path $PSScriptRoot) 'Build/LauncherPackages'
-$core="$packages/microsoft.netcore.app.runtime.win-x64/10.0.16"
-$desktop="$packages/microsoft.windowsdesktop.app.runtime.win-x64/10.0.16"
+$core="$packages/microsoft.netcore.app.runtime.win-x64/$($release.Runtime)"
+$desktop="$packages/microsoft.windowsdesktop.app.runtime.win-x64/$($release.Runtime)"
 $exe=Get-Item -LiteralPath "$dir/RogueLauncher.exe"
-if ($exe.VersionInfo.ProductVersion -notmatch '^0\.1\.0(\+|$)'){throw 'Unexpected launcher version'}
-$name='OutriderMako-RogueMod-0.1.0-win-x64'
+if ($exe.VersionInfo.ProductVersion.Split('+')[0] -cne $release.Version){throw 'Unexpected launcher version'}
+$name="OutriderMako-RogueMod-$($release.Version)-win-x64"
+$guide=Join-Path $OutputDir "$([guid]::NewGuid()).txt"
 $files=[ordered]@{
     'RogueLauncher.exe'=$exe.FullName
-    'README.txt'="$PSScriptRoot/PlayerGuide.txt"
+    'README.txt'=$guide
     'Licenses/NETCore-LICENSE.txt'="$core/LICENSE.TXT"
     'Licenses/NETCore-THIRD-PARTY-NOTICES.txt'="$core/THIRD-PARTY-NOTICES.TXT"
     'Licenses/WindowsDesktop-LICENSE.txt'="$desktop/LICENSE"
@@ -19,6 +21,9 @@ $files=[ordered]@{
 $dest=Join-Path (Get-Item -LiteralPath $OutputDir).FullName "$name.zip"
 $temp="$dest.$([guid]::NewGuid()).tmp"
 try {
+    $text=Get-Content "$PSScriptRoot/PlayerGuide.txt" -Raw
+    $text.Replace('__VERSION__',$release.Version).Replace('__GAME__',$release.GameVersion) |
+        Set-Content -LiteralPath $guide -Encoding utf8BOM -NoNewline
     $zip=[IO.Compression.ZipFile]::Open($temp,'Create')
     try {
         foreach ($entry in $files.GetEnumerator()){
@@ -35,6 +40,9 @@ try {
             if ($hash -ne (Get-FileHash -LiteralPath $entry.Value).Hash){throw "ZIP mismatch: $($entry.Key)"}
         }
     } finally { $zip.Dispose() }
-    [IO.File]::Move($temp,$dest,$true)
-} finally { [IO.File]::Delete($temp) }
+    [IO.File]::Move($temp,$dest)
+} finally {
+    [IO.File]::Delete($temp)
+    [IO.File]::Delete($guide)
+}
 Get-FileHash -LiteralPath $dest | Format-List

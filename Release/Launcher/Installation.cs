@@ -11,16 +11,15 @@ sealed class Installation
 {
     public const string Game = "OutriderMako.exe";
     public const string AppId = "1072400";
-    internal const string Target = "D0B9DD523706C9A0D01136600E6F3112B6D331CF8E611E3CD0656C685324063C";
-    const string Delta = "7B2B59975C93FCF0E8371C8A15AA968EF078EB8478ADC1683A8C3C67D88C7369";
+    internal record Manifest(string Version, string GameVersion, string Target, string Delta,
+        HashSet<string> Previous, Dictionary<string,string> Originals);
     static Stream Asset(string name) => typeof(Installation).Assembly.GetManifestResourceStream(name)!;
-    static readonly Dictionary<string,string> Originals = JsonSerializer.Deserialize<Dictionary<string,string>>(Asset("base.json"))!;
+    internal static readonly Manifest Release = JsonSerializer.Deserialize<Manifest>(Asset("release.json"))!;
     readonly IReadOnlySet<string> previous;
     public readonly string Root, Data, Work, IdFile;
     public bool Legacy => Directory.Exists(Path.Combine(Root, "RogueMod"));
 
-    // Add only hashes of previously shipped lightweight builds here.
-    public Installation(string root) : this(root, new HashSet<string>(),
+    public Installation(string root) : this(root, Release.Previous,
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) { }
 
     internal Installation(string root, IReadOnlySet<string> previous, string local)
@@ -48,7 +47,7 @@ sealed class Installation
     public void Verify()
     {
         if (!Directory.Exists(Root) || Link(Root)) throw new IOException("请选择实际游戏文件夹。");
-        foreach (var (name, hash) in Originals)
+        foreach (var (name, hash) in Release.Originals)
         {
             var file = Path.Combine(Root, name);
             if (!File.Exists(file) || Link(file) || Digest(file) != hash)
@@ -62,7 +61,7 @@ sealed class Installation
         if (!Path.Exists(Data)) return State.Missing;
         if (!File.Exists(Data) || Link(Data)) return State.Conflict;
         string hash = Digest(Data);
-        return hash == Target ? State.Current : previous.Contains(hash) ? State.Older : State.Conflict;
+        return hash == Release.Target ? State.Current : previous.Contains(hash) ? State.Older : State.Conflict;
     }
 
     public static void RequireClosed()
@@ -82,8 +81,8 @@ sealed class Installation
         try
         {
             using var patch = Asset("release.omd");
-            PatchFile.Apply(Path.Combine(Root, "data.win"), patch, Delta, next);
-            if (Digest(next) != Target || Inspect() != before) throw new IOException("文件校验失败。");
+            PatchFile.Apply(Path.Combine(Root, "data.win"), patch, Release.Delta, next);
+            if (Digest(next) != Release.Target || Inspect() != before) throw new IOException("文件校验失败。");
             RequireClosed();
             if (before == State.Older)
                 File.Replace(next, Data, null);

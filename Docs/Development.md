@@ -46,7 +46,7 @@ RogueQaState 通过 onEnter 写入种子、onStep 递增。QA 新增 4 个条目
 
 ## Phase 2.5C · 动画与对象
 
-两个战斗 Smoke 包通过 Tools/PreviewStrip.ps1 在 Build 生成红绿菱形 32×16 PNG，注册 10 fps 精灵和 GUI 对象。第一轮从对象 image_index 取动画帧，在左下角绘制，并在临时表面读回中心像素。红、绿均正确才允许重进房间后的存档测试签发回执。正常构建、菜单 QA 和发布版不加载测试素材。
+两个战斗 Smoke 包通过 Patches/PreviewStrip.cs 在 Build 生成红绿菱形 32×16 PNG，注册 10 fps 精灵和 GUI 对象。第一轮从对象 image_index 取动画帧，在左下角绘制，并在临时表面读回中心像素。红、绿均正确才允许重进房间后的存档测试签发回执。正常构建、菜单 QA 和发布版不加载测试素材。
 
 ## 工具确认
 
@@ -68,11 +68,11 @@ RogueQaState 通过 onEnter 写入种子、onStep 递增。QA 新增 4 个条目
 
 ## 手动资产预览
 
-Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自动进入手动存档。手动用 .\Run.ps1 -AssetTest 验收。预览与 QA 共用 Tools/PreviewStrip.ps1，手动模式只加载 Scripts/Debug/PreviewStep 和 PreviewDraw，不加载 Tests。查看左下角红绿两帧，手动操作、F6 重进房间后观察是否继续播放。日志 Asset preview: drew both frames at 4x 只证明提交两帧绘制调用，画面与手感需人工确认。
+Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自动进入手动存档。手动用 .\Run.ps1 -AssetTest 验收。预览与 QA 共用 Patches/PreviewStrip.cs，手动模式只加载 Scripts/Debug/PreviewStep 和 PreviewDraw，不加载 Tests。查看左下角红绿两帧，手动操作、F6 重进房间后观察是否继续播放。日志 Asset preview: drew both frames at 4x 只证明提交两帧绘制调用，画面与手感需人工确认。
 
 ## Phase 2.6A · 共享运行器 QA
 
-运行 `pwsh -File ./Tests/Regression.ps1 -SharedRunner` 会在普通回归之外先运行共享版标题和两个战斗场景。单项示例为 `./Run.ps1 -Smoke -SharedRunner -Room rm_iwato01`，只允许与 -Smoke 同用。共享版仅在 Build/Shared Runner 内启动，保留 QA 槽 1 和原有回执、战斗、动画、退出及哈希检查。复用固定测试副本约需 239 MiB。SharedRunner.ps1 校验 28 个原版输入的清单摘要，校验不符时先检查版本和副本，不能仅修改摘要。验证细节见 Release.md。
+运行 `pwsh -File ./Tests/Regression.ps1 -SharedRunner` 会在普通回归之外先运行共享版标题和两个战斗场景。单项示例为 `./Run.ps1 -Smoke -SharedRunner -Room rm_iwato01`，只允许与 -Smoke 同用。共享版仅在 Build/Shared Runner 内启动，保留 QA 槽 1 和原有回执、战斗、动画、退出及哈希检查。复用固定测试副本约需 239 MiB。SharedRunner.ps1 通过 Tools/Project.ps1 逐项校验 28 个原版输入，校验不符时先检查版本和副本，不能仅修改摘要。验证细节见 Release.md。
 
 ## Phase 2.6B · 验证步骤
 
@@ -84,14 +84,16 @@ Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自
 
 使用本机 .NET 10 SDK 10.0.405。经用户授权从微软 NuGet 取得 Microsoft.NETCore.App.Runtime.win-x64、Microsoft.WindowsDesktop.App.Runtime.win-x64、Microsoft.NET.ILLink.Tasks 三个 10.0.16 nupkg，已核验签名。放入 Build/LauncherFeed，构建只从该目录还原至 Build/LauncherPackages。更换或补充依赖需先确认。
 
-关闭游戏后执行 `pwsh -File ./Release/Package.ps1 -Launcher`。记下输出的 Build/<GUID> 路径，用 `pwsh -File ./Tests/Launcher/Check.ps1 -Work '该路径'` 在新建的嵌套副本验证。可用 `./Release/BuildLauncher.ps1 -Work '该路径'` 仅重建启动器。界面截图在该路径的 launcher.png。测试覆盖多库定位、安装、两种启动参数、模拟旧版本升级、文件冲突、原版变更和卸载，不实际启动正式游戏。另跑差分测试和共享回归。
+关闭游戏后执行 `pwsh -File ./Release/Package.ps1`。记下输出的 Build/<GUID> 路径，用 `pwsh -File ./Tests/Launcher/Check.ps1 -Work '该路径'` 在新建的嵌套副本验证。可用 `./Release/BuildLauncher.ps1 -Work '该路径'` 仅重建启动器。界面截图在该路径的 launcher.png。测试覆盖多库定位、安装、两种启动参数、模拟旧版本升级、文件冲突、原版变更和卸载，不实际启动正式游戏。另跑差分测试和共享回归。
 
-升级时同步维护发行版本、原版清单、补丁和还原目标摘要，并将已发布的轻量版目标摘要加入 Installation 的旧版集合。重新核验 28 个原版文件和新目标，禁止直接信任外部清单。
+发布参数统一在 Release/Release.json。Version 用于游戏标题、启动器界面、项目版本、ZIP 名及玩家说明。GameVersion 是受支持的 Steam 版本，Originals 是逐文件摘要。Runtime 指定本地发布包版本。Previous 仅录入已确认可升级的旧版轻量数据摘要。更新时先审核正式版的脚本和资源，再复核 Target 和 Delta，禁止从未知外部清单自动接受新哈希。
 
 ## Phase 2.6D · 真实布局回归
 
 工作目录必须在游戏目录之外。Tests/Launcher/Check.ps1 使用独立临时目录，验证游戏子目录布局被拒绝、首次启动前可卸载、外部目录冲突时拒绝启动、已识别目录卸载清理。修改运行器布局后需按 Release.md 在项目副本验证实际标题，单纯核对启动参数不能发现流式音频路径错误。真实部署仅限单独授权的范围。
 
-## 玩家 ZIP
+## Phase 2.6E · 玩家 ZIP
 
-`./Release/Package.ps1 -Launcher` 通过 Release/PlayerZip.ps1 在本轮 Build/<GUID> 下生成 OutriderMako-RogueMod-0.1.0-win-x64.zip。只收录指定的 EXE、PlayerGuide.txt（包内 README.txt）和本地运行时包自带的三份许可及告知文档，逐项回读并核对 SHA-256。已验收的 EXE 可用 `./Release/PlayerZip.ps1 -LauncherDir ./Build/Release26D` 原样打包到该目录。重建 EXE 后须重新验收。
+关闭游戏后，`-VerifyOnly` 只编译并回读正式数据，`-Delta` 额外验证补丁及还原结果，不带参数完成全流程。保留 `-Launcher` 作为完整打包的兼容参数。每次都使用独立 Build/<GUID>，不会写入 Steam。正式数据与补丁哈希不匹配时停在对应阶段，在输出目录核对差异，不跳过检查。
+
+`./Release/Package.ps1` 通过 Release/PlayerZip.ps1 在本轮 Build/<GUID> 下生成 OutriderMako-RogueMod-0.1.0-win-x64.zip。只收录指定的 EXE、PlayerGuide.txt（包内 README.txt）和本地运行时包自带的三份许可及告知文档，逐项回读并核对 SHA-256。对已验收的 EXE 可用 `./Release/PlayerZip.ps1 -LauncherDir ./Build/Release26D -OutputDir <已存在的空目录>` 另行打包。不会覆盖已有同名 ZIP。重建 EXE 后须重新验收。

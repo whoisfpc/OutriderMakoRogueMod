@@ -1,7 +1,7 @@
-Outrider Mako Rogue Mod 0.1.0  |  Windows x64  |  测试版
+Outrider Mako Rogue Mod __VERSION__  |  Windows x64  |  测试版
 
 本版包含空中快速飞扑撒蜜和死亡时瞄准对象失效的修复。
-需要已安装的 Steam 版 Outrider Mako 1.396.3.0。游戏盘请预留至少 100 MiB。
+需要已安装的 Steam 版 Outrider Mako __GAME__。游戏盘请预留至少 100 MiB。
 无需安装其他工具。启动器尚未签名，请仅使用可信来源的压缩包。
 
 首次安装
@@ -10,7 +10,7 @@ Outrider Mako Rogue Mod 0.1.0  |  Windows x64  |  测试版
 3. 双击 RogueLauncher.exe，核对游戏目录。未自动识别时，点击“选择目录”，
    选择包含原版 OutriderMako.exe 和 data.win 的文件夹。
 4. 点击“安装 Mod”。显示“已安装”后点击“启动 Mod”。
-5. 标题左下角应出现 ROGUE MOD 0.1.0。没有标记时请退出游戏，不要进入存档。
+5. 标题左下角应出现 ROGUE MOD __VERSION__。没有标记时请退出游戏，不要进入存档。
 
 日常使用
 打开 RogueLauncher.exe，选择“启动 Mod”或“启动原版”。

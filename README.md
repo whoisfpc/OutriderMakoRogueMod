@@ -2,9 +2,9 @@
 
 ## 本地发布版 0.1.0
 
-推荐使用 [轻量版启动器](Docs/Release.md#launcher)。将 `OutriderMako-RogueMod-0.1.0-win-x64.zip` 完整解压到游戏目录之外，打开 RogueLauncher.exe，核对 Steam 目录，安装后点击“启动 Mod”。标题左下角显示 ROGUE MOD 0.1.0。Steam 库原条目仍启动原版。旧版 [ZIP 安装方式](Release/README.txt) 可并存，两种 Mod 入口共用 `%LOCALAPPDATA%\OutriderMakoRogueMod`，请保留备份。
+推荐使用 [轻量版启动器](Docs/Release.md#launcher)。将 `OutriderMako-RogueMod-0.1.0-win-x64.zip` 完整解压到游戏目录之外，打开 RogueLauncher.exe，核对 Steam 目录，安装后点击“启动 Mod”。标题左下角显示 ROGUE MOD 0.1.0。Steam 库原条目仍启动原版。若之前用过旧版，两种 Mod 入口共用 `%LOCALAPPDATA%\OutriderMakoRogueMod`，请保留备份。
 
-维护者执行 `./Release/Package.ps1 -Launcher` 生成 Windows x64 玩家 ZIP。仅取本次输出的 win-x64.zip，勿打包本机游戏目录或测试副本。未加参数仍生成旧版 ZIP。
+维护者执行 `./Release/Package.ps1` 生成 Windows x64 玩家 ZIP。仅取本次输出的 win-x64.zip，勿打包本机游戏目录或测试副本。版本及校验清单见 [Release.json](Release/Release.json)。
 
 [开发进度与下次接续](Docs/Progress.md)
 
@@ -88,4 +88,4 @@ F2、F3、F6 仅在可操作且未暂停、未切换场景时生效。配置文�
 
 ### 维护者差分实验
 
-`pwsh -File ./Release/Package.ps1 -Delta` 生成并回读验证 0.1.0 的实验补丁，不覆盖旧 ZIP。改用 `-Launcher` 可生成 Windows x64 自包含图形启动器，内置 OMD1 补丁。真实安装及离线沙盒验证见 2.6D，尚未公开发布。详见 [发布验证](Docs/Release.md)。
+`pwsh -File ./Release/Package.ps1 -Delta` 只生成并回读验证差分补丁。省略参数可生成 Windows x64 自包含图形启动器，内置 OMD1 补丁。真实安装及离线沙盒验证见 2.6D，尚未公开发布。详见 [发布验证](Docs/Release.md)。

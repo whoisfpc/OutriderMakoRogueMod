@@ -2,8 +2,12 @@ namespace Rogue;
 
 public sealed partial class Module
 {
-    public void Development(string target, int order, bool smoke, bool menu, bool assetTest)
+    public void Development(string room, bool smoke, bool shared, bool assetTest)
     {
+        var (target, order) = ResolveRoom(room, smoke);
+        bool menu = room == "rm_title";
+        if (smoke) RegisterTests(menu, shared);
+        if (assetTest) PreviewStrip("Scripts/Debug/PreviewDraw");
         if (target != "-1")
             Bind("gml_GlobalScript_scr_dev_setup", "3219E6F108772B40E3CB1B21B1C510C07AD6EFE5534DADBF59547AF13128D36C",
                 new Edit(8, Position.Replace, $"var _dev_start_room = {target};"),

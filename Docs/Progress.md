@@ -1,10 +1,17 @@
 # 开发进度与下次接续
 
-**Phase 2.6D 修正版在 Steam 实测双入口、卸载、重装通过，现已生成玩家 ZIP，等待人工安装体验反馈。** Phase 2 C3 开发版试玩和死亡保护回归通过。0.1.0 是本地技术验证版，已验证启动、重装、正式版存档写入与跨进程读档。用户亲测安装和卸载可行，单文件版已通过无预装 .NET 10 的离线 Windows 沙盒安装测试。未公开发布。
+**Phase 2.6E 工程整理完成，默认生成 Windows x64 玩家 ZIP。保留 2.6D 实测包供人工验收。** Phase 2 C3 开发版试玩和死亡保护回归通过。0.1.0 是本地技术验证版，已验证启动、重装、正式版存档写入与跨进程读档。用户亲测安装和卸载可行，单文件版已通过无预装 .NET 10 的离线 Windows 沙盒安装测试。未公开发布。
 
 **新会话入口。** 先按 [AGENTS.md](../AGENTS.md) 核对工作区，再按用户当次目标继续。下列待验收项和提案不等于已授权实施。准备玩家包时确认两版 Mod 均已卸载，28 个原版文件校验通过，原版及正式 Mod 存档仍在。下次操作前重新核实本机状态。
 
 **存档保护。** 正式版槽 1 的一次性测试授权已用完，该槽已有进度。自动化只用 [QA 槽 1](SaveSystem.md)，不要把 QA 档重新复制到正式版。开发构建只更新 TestGame，不会更新已安装的 0.1.0。
+
+## Phase 2.6E · Compile releases directly and retire the legacy installer
+
+- 基线 e78925a。房间订单、预览图和 QA 注册迁至 C#。Patches/Release.cs 直接编译并回读正式数据。Release/Release.json 统一管理版本、原版清单、补丁、还原目标及允许更新的旧摘要。默认执行 `./Release/Package.ps1`。已删除旧版玩家安装脚本、旧说明和旧 ZIP 分支。
+- 清理 Build 下 23 项旧发布目录、历史试验和临时残留，历史截图及日志留在 Build/Logs/Historical26。两处验收备份、当前 Release26D 包和 EXE、原版及正式存档、本地配置共 138 文件，逐项核对 SHA-256 未变。未更改 Steam 安装。
+- 共享及普通共六场景、差分异常及样本、启动器副本安装更新卸载测试通过，已恢复菜单。正式数据和 133953 字节 OMD1 与 2.6D 摘要完全一致。新包位于 Build/9ccf5372-38ed-4e77-a452-6d9d078ed448，ZIP 五项回读、解压启动器退出码 0、同名包拒绝覆盖、单独 -VerifyOnly 通过。
+- 重构后的 EXE 未重新部署到 Steam 或干净沙盒，当前人工验收包仍为下节 Release26D 版本。下一步可收集人工反馈或讨论 Phase 3。未验证的新玩法和正式槽位操作不在本轮范围内。
 
 ## 玩家安装测试 · Package verified launcher and player guide for Windows x64
 
@@ -38,7 +45,7 @@
 ## 手动资产预览 · Add interactive four-times asset preview
 
 - 2.5D 提交 7119c36。使用 .\Run.ps1 -AssetTest，默认 rm_iwato01，独立目录 OutriderMakoRoguePreview。旧 PowerShell 锁住编译输出导致首次构建失败，改为新输出路径并按字节加载程序集，完整回归通过。
-- 已启动 TestGame 预览，日志确认两帧均调用四倍绘制。用户已确认游戏中可见测试图案，手柄及 F6 重进尚未确认。预览提交 39aad0a。Tools/PreviewStrip.ps1 构建时生成 Build/qa-strip.png，PNG 不受 Git 跟踪。后续重建前先确认游戏已关闭。未改正式版。
+- 已启动 TestGame 预览，日志确认两帧均调用四倍绘制。用户已确认游戏中可见测试图案，手柄及 F6 重进尚未确认。预览提交 39aad0a。当时的 Tools/PreviewStrip.ps1（现为 Patches/PreviewStrip.cs）构建时生成 Build/qa-strip.png，PNG 不受 Git 跟踪。后续重建前先确认游戏已关闭。未改正式版。
 
 ## 阶段记录
 

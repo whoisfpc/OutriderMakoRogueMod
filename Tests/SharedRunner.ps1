@@ -1,20 +1,4 @@
 # Phase 2.6A: only run a copy of the Windows runner, never Steam's executable.
-function Get-SharedInputs([string]$folder) {
-    $files = @(Get-ChildItem -LiteralPath $folder -File | Where-Object {
-        $_.Name -match '^(audiogroup1\.dat|(?:bgm|jingle)_[a-z_]+\.ogg|data\.win|options\.ini|OutriderMako\.exe|steam_api64\.dll|Steamworks_x64\.dll|text_(sentences|sys)\.csv)$'
-    } | Sort-Object Name -CaseSensitive -Culture en-US)
-    # SHA-256 of the 28 verified 1.396.3.0 manifest rows, LF separated, no final LF.
-    $rows = foreach ($file in $files) {
-        if ($file.LinkType) {throw "Linked input: $file"}
-        "$($file.Name) $((Get-FileHash -LiteralPath $file.FullName).Hash)"
-    }
-    $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($rows -join "`n"))))
-    if ($files.Count -ne 28 -or $hash -ne '532067FF8895F44785F30854AF478F301ECA69525DBC9550DD5145D57C7401C4') {
-        throw "Unverified shared runner inputs: $folder"
-    }
-    return $files
-}
-
 function Test-SharedLayout($layout) {
     $null = Get-SharedInputs $layout.Base
     if (@(Get-ChildItem -LiteralPath $layout.Base -Force).Count -ne 29 -or

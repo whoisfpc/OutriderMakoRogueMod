@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -9,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Patches/*.cs" />
+    <Compile Include="../../Tests/Modules.cs" />
     <Reference Include="UndertaleModLib" HintPath="$(UMT)/UndertaleModLib.dll" Private="false" />
     <Reference Include="Underanalyzer" HintPath="$(UMT)/Underanalyzer.dll" Private="false" />
   </ItemGroup>

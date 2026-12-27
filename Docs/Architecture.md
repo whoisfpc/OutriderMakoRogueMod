@@ -4,9 +4,9 @@
 
 Run.ps1 记录原版文件哈希，调用 Build.ps1，启动 TestGame 中的程序，退出后复核原版。直接执行 Build.ps1 只构建。两个入口可以从任意工作目录调用。
 
-1. Tools/Project.ps1 集中管理 Steam 路径和原版 SHA-256。Tools/GameData.ps1 封装 UndertaleModLib 读写与反编译。
+1. Tools/Project.ps1 管理 Steam 路径，从 Release/Release.json 读取受支持的原版 SHA-256。Tools/GameData.ps1 封装 UndertaleModLib 读写与反编译。
 2. Build.ps1 读取原版到内存。-Audit 额外验证无修改往返哈希，并把顶层条目导出到 Reference。正式构建不依赖导出结果。
-3. Tools/Compiler.ps1 编译项目 C# 库。Patches/Room.ps1 只验证房间并提供房间名与订单，Patches/Development.cs 和 Gameplay.cs 按下表职责向同一个 CodeImportGroup 注册修改。一次 Import 后写入 Build/rogue.win，重新读取并检查脚本数、隔离配置、菜单、初始化和成就调用。
+3. Tools/Compiler.ps1 编译项目 C# 库。Patches/Room.cs 只验证房间并提供房间名与订单，Patches/Development.cs 和 Gameplay.cs 按下表职责向同一个 CodeImportGroup 注册修改。一次 Import 后写入 Build/rogue.win，重新读取并检查脚本数、隔离配置、菜单、初始化和成就调用。
 4. 检查通过后更新 TestGame/data.win 与运行依赖。仅当本地 rogue.json 不存在时从 Config/rogue.json 初始化。每次构建覆盖前一次模式，不可并行运行。
 5. Run.ps1 的 -Smoke 路径检查回执、目录、保存时间及退出码。QA 逻辑与正常玩法共用调试事件，只有自动测试构建拼接 Tests 下的 GML。
 
@@ -22,7 +22,7 @@ Run.ps1 记录原版文件哈希，调用 Build.ps1，启动 TestGame 中的程�
 
 ## 模块边界
 
-发布构建由 Release/Package.ps1 按白名单收集源码，在 Build 下的原版副本试装、生成文件哈希、试卸载后打包。Release/Install.ps1 读取本机文件，在独立临时目录回读校验后发布到游戏目录的 RogueMod。与开发构建共用 Player（跳过冲刺倍率）、Fixes（死亡瞄准保护）和 Steam。发布版只增加标题标识和独立存档名称，不注入 Core、Room、Debug、Monitor、Tests，不读取 rogue.json。内嵌与外部 Steamworks debug 选项用于避免启动重定向。细节见 [Release](Release.md)。
+发布构建由 Release/Package.ps1 校验原版输入，在独立副本上调用 Patches/Release.cs 的 BuildRelease。它使用与开发构建相同的 Gameplay() 处理玩家、死亡保护和成就限制，设置独立存档及标题。写入 release.win 后重新读取并校验脚本、初始化顺序、存档名称、Steamworks 选项及调试逻辑隔离。通过目标摘要校验后才生成 OMD1、验证还原、编译启动器和打包。原版 options.ini 不改动。细节见 [Release](Release.md)。
 
 Scripts/Core 管理初始化与配置加载，Scripts/Debug 管理标题、输入和面板。脚本片段共享所在事件的作用域。Init 中的 __ROOM__ 和 __TEST__ 由 Core 替换，Step 中的 __RELOAD__ 由 Debug 拼入。Tests/Room 和 Tests/Save 依赖该 Step 内的 _r 及其阶段计数。
 
@@ -38,7 +38,7 @@ PowerShell 编排构建、测试与发布，C# 处理 GML 导入和原版接入�
 
 ## Phase 2.5B · 源码导入
 
-开发构建使用 .NET 10 SDK 编译 Tools/Compiler（本机 10.0.405），引用已有 UMT 0.9.2.0 的两个程序集，输出仅放 Build/Compiler。Module.AddScript 读取完整 GML 文件，显式登记函数和匿名方法的预期顺序。Module.Verify 对回读结果检查全部脚本和全局初始化入口。Tests/Modules.ps1 只在 -Smoke 注册测试模块。开发构建读取 Build/Compiler/sdk 中的 DLL 字节并从该程序集创建模块，避免交互式 PowerShell 锁住构建文件或复用旧类型。
+开发构建使用 .NET 10 SDK 编译 Tools/Compiler（本机 10.0.405），引用已有 UMT 0.9.2.0 的两个程序集，输出仅放 Build/Compiler。Module.AddScript 读取完整 GML 文件，显式登记函数和匿名方法的预期顺序。Module.Verify 对回读结果检查全部脚本和全局初始化入口。Tests/Modules.cs 只在 -Smoke 注册测试模块。开发构建读取 Build/Compiler/sdk 中的 DLL 字节并从该程序集创建模块，避免交互式 PowerShell 锁住构建文件或复用旧类型。
 
 ## Phase 2.5C · 图像与对象
 
@@ -48,7 +48,7 @@ Module.AddStrip 将等宽横排 PNG 追加到 Default 纹理组，每张图独�
 
 - 完整 GML 用 Module.AddScript 声明入口和函数，依赖事件上下文的代码保留为 GML 片段。对象事件用 QueuePrepend / QueueAppend。开发专用逻辑见 Patches/Development.cs，C3、死亡保护和 Steam 成就限制共用 Patches/Gameplay.cs。
 - 仅必须深入原版函数的修改用 Bind。对内存反编译结果统一 LF，核对整段 UTF-8 文本 SHA-256，再按原始行号（从 1 开始）插入或替换。行号对应当前原版和反编译器，升级须重新审核，不依赖 Reference 参与构建。Slot 只处理自有模板的唯一占位符。
-- 先登记 QA 模块，再按房间、核心、调试、玩家、死亡保护、Steam 和监视器顺序导入。发布版只调用 Release()，不登记 QA 或开发入口。
+- 先登记 QA 模块，再按房间、核心、调试、玩家、死亡保护、Steam 和监视器顺序导入。发布版只调用 BuildRelease()，不登记 QA 或开发入口。
 
 ## Phase 2.6B · 差分层
 
@@ -60,4 +60,4 @@ PatchFile.Apply 先检查传入的补丁摘要和原版摘要，严格限制记�
 
 Release/Launcher 为 net10.0-windows WinForms 项目，编译复用 PatchFile 和 Residual。Steam.cs 从注册表、libraryfolders.vdf 和 appmanifest_1072400.acf 查找游戏。Program.cs 负责界面与进程启动，Installation.cs 负责原版和安装状态校验、安装、更新、卸载及启动参数。原版用 Steam URI，Mod 用原版 EXE 和两个独立参数 `-game`、Mod 数据绝对路径，进程工作目录为 LocalAppData 下独立目录 OutriderMakoRogueLauncher-<路径摘要>，按游戏目录绝对路径区分，首次启动 Mod 时创建。工作目录若位于游戏目录内，运行器会从子目录查找流式音频并报错。
 
-打包时锁定 base.json 和补丁摘要。启动时不读取外置清单。安装先在游戏目录内用临时文件还原并复核，首次安装拒绝覆盖，更新仅允许已知旧摘要并用 File.Replace 替换。卸载只删除已确认的文件，不递归删除目录。工作目录需要恰好包含预期的 steam_appid.txt，若含未知文件则拒绝启动 Mod 和清理。断电后不自动接管残留文件。
+Release/Release.json 同时用于构建校验和启动器内嵌清单，含原版文件、目标、旧版及补丁摘要。启动时不读取外置清单。安装先在游戏目录内用临时文件还原并复核，首次安装拒绝覆盖，更新仅允许已知旧摘要并用 File.Replace 替换。卸载只删除已确认的文件，不递归删除目录。工作目录需要恰好包含预期的 steam_appid.txt，若含未知文件则拒绝启动 Mod 和清理。断电后不自动接管残留文件。

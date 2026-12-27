@@ -2,7 +2,7 @@ namespace Rogue;
 
 public sealed partial class Module
 {
-    // Shared by development and the side-by-side installer.
+    // Shared by development and release builds.
     void Gameplay()
     {
         // Jump.jumping: follow the primary attack branch.
@@ -20,11 +20,5 @@ public sealed partial class Module
         debug.Value.Content = "RW5hYmxlZA==";
         Bind("gml_Object_o_steamworks_Create_0", "EE26B5A35C33B1E77222BC590B9B11BDB6837FF6993A2C8DCB9C5B6BC4EA9F40",
             new Edit(25, Position.Replace, "exit;"));
-    }
-
-    public void Release()
-    {
-        Gameplay();
-        Patch.QueueAppend("gml_Object_o_title_menu_Draw_64", Gml("Scripts/Release/Title"));
     }
 }

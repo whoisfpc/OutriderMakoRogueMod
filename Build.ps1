@@ -36,12 +36,10 @@ $dll=& "$PSScriptRoot/Tools/Compiler.ps1"
 $compiler=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes($dll))
 $module=[Activator]::CreateInstance($compiler.GetType('Rogue.Module',$true),@($PSScriptRoot,$data,$ctx))
 $patch=$module.Patch
-if ($Smoke){& "$PSScriptRoot/Tests/Modules.ps1" $module $Room $SharedRunner.IsPresent}
-if ($AssetTest){& "$PSScriptRoot/Tools/PreviewStrip.ps1" $module 'Scripts/Debug/PreviewDraw'}
-$target,$order=& "$PSScriptRoot/Patches/Room.ps1" $data $Room $Smoke.IsPresent
 $data.GeneralInfo.Name.Content=$saveProfile
 $data.GeneralInfo.FileName.Content=$saveProfile
-$module.Development($target,$order,$Smoke.IsPresent,($Room -eq 'rm_title'),$AssetTest.IsPresent)
+try { $module.Development($Room,$Smoke.IsPresent,$SharedRunner.IsPresent,$AssetTest.IsPresent) }
+catch { throw $_.Exception.GetBaseException() }
 $result=$patch.Import()
 if(!$result.Successful){throw ($result.Errors | Out-String)}
 Write-GameData "$PSScriptRoot/Build/rogue.win" $data
