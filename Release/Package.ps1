@@ -49,7 +49,10 @@ if ($Delta) {
 & "$pkg/Install.ps1" -GameDir $fixture -Uninstall
 if ($Delta){
     Write-Host "Verified experimental patches: $export"
-    if ($Launcher){& "$PSScriptRoot/BuildLauncher.ps1" -Work $work}
+    if ($Launcher){
+        & "$PSScriptRoot/BuildLauncher.ps1" -Work $work
+        & "$PSScriptRoot/PlayerZip.ps1" -LauncherDir "$work/Launcher" -OutputDir $work
+    }
     return
 }
 if ($VerifyOnly) {

@@ -2,9 +2,9 @@
 
 ## 本地发布版 0.1.0
 
-推荐使用 [轻量版启动器](Docs/Release.md#launcher)。打开 RogueLauncher.exe，核对 Steam 目录，安装后点击“启动 Mod”。标题左下角显示 ROGUE MOD 0.1.0。Steam 库原条目仍启动原版。旧版 [ZIP 安装方式](Release/README.txt) 可并存，两种 Mod 入口共用 `%LOCALAPPDATA%\OutriderMakoRogueMod`，请保留备份。
+推荐使用 [轻量版启动器](Docs/Release.md#launcher)。将 `OutriderMako-RogueMod-0.1.0-win-x64.zip` 完整解压到游戏目录之外，打开 RogueLauncher.exe，核对 Steam 目录，安装后点击“启动 Mod”。标题左下角显示 ROGUE MOD 0.1.0。Steam 库原条目仍启动原版。旧版 [ZIP 安装方式](Release/README.txt) 可并存，两种 Mod 入口共用 `%LOCALAPPDATA%\OutriderMakoRogueMod`，请保留备份。
 
-维护者执行 `./Release/Package.ps1 -Launcher` 生成 Windows x64 单文件版。只取 Launcher 目录中的 RogueLauncher.exe，勿打包本机游戏目录或测试副本。未加参数仍生成旧版 ZIP。
+维护者执行 `./Release/Package.ps1 -Launcher` 生成 Windows x64 玩家 ZIP。仅取本次输出的 win-x64.zip，勿打包本机游戏目录或测试副本。未加参数仍生成旧版 ZIP。
 
 [开发进度与下次接续](Docs/Progress.md)
 

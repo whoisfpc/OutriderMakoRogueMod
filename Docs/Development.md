@@ -91,3 +91,7 @@ Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自
 ## Phase 2.6D · 真实布局回归
 
 工作目录必须在游戏目录之外。Tests/Launcher/Check.ps1 使用独立临时目录，验证游戏子目录布局被拒绝、首次启动前可卸载、外部目录冲突时拒绝启动、已识别目录卸载清理。修改运行器布局后需按 Release.md 在项目副本验证实际标题，单纯核对启动参数不能发现流式音频路径错误。真实部署仅限单独授权的范围。
+
+## 玩家 ZIP
+
+`./Release/Package.ps1 -Launcher` 通过 Release/PlayerZip.ps1 在本轮 Build/<GUID> 下生成 OutriderMako-RogueMod-0.1.0-win-x64.zip。只收录指定的 EXE、PlayerGuide.txt（包内 README.txt）和本地运行时包自带的三份许可及告知文档，逐项回读并核对 SHA-256。已验收的 EXE 可用 `./Release/PlayerZip.ps1 -LauncherDir ./Build/Release26D` 原样打包到该目录。重建 EXE 后须重新验收。
