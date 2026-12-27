@@ -31,7 +31,7 @@ if ($Audit){
 $null=& "$PSScriptRoot/Tools/Compiler.ps1"
 $module=[Rogue.Module]::new($PSScriptRoot,$data,$ctx)
 $patch=$module.Patch
-if ($Smoke){& "$PSScriptRoot/Tests/Modules.ps1" $module}
+if ($Smoke){& "$PSScriptRoot/Tests/Modules.ps1" $module $Room}
 # Queue patches in a stable order, then import once.
 $target=& "$PSScriptRoot/Patches/Room.ps1" $data $ctx $patch $Room $Smoke.IsPresent
 & "$PSScriptRoot/Patches/Core.ps1" $data $patch $saveProfile $target $Smoke.IsPresent

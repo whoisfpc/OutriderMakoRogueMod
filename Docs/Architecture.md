@@ -39,3 +39,7 @@ Scripts/Core 管理初始化与配置加载，Scripts/Debug 管理标题、输�
 ## Phase 2.5B · 源码导入
 
 开发构建使用 .NET 10 SDK 编译 Tools/Compiler（本机 10.0.405），引用已有 UMT 0.9.2.0 的两个程序集，输出仅放 Build/Compiler。Module.AddScript 读取完整 GML 文件，显式登记函数和匿名方法的预期顺序。Module.Verify 对回读结果检查全部脚本和全局初始化入口。Tests/Modules.ps1 只在 -Smoke 注册测试模块。修改 C# 后从新 pwsh 进程构建，避免复用已加载的程序集。
+
+## Phase 2.5C · 图像与对象
+
+Module.AddStrip 将等宽横排 PNG 追加到 Default 纹理组，每张图独占一页，原点为左上角。AddGuiObject 绑定精灵并注册 Draw GUI。回读检查像素文件、帧切片、纹理组引用、速度与对象事件。未实现图集优化、精确碰撞或通用房间编辑。

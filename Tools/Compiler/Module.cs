@@ -43,6 +43,7 @@ public sealed partial class Module
 
     public void Verify(UndertaleData output)
     {
+        foreach (var check in assetChecks) check(output);
         if (!scripts.SequenceEqual(output.Scripts.Select(s => s.Name.Content)))
             throw new InvalidDataException("Script count, name or order mismatch");
         if (!globals.SequenceEqual(output.GlobalInitScripts.Select(s => s.Code.Name.Content)))

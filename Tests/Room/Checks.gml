@@ -1,3 +1,7 @@
+if (_r.stage == 0 && _r.ticks == 1) {
+    _r.qaFrames = 0;
+    instance_create_depth(0, 0, -15000, o_rogue_qa);
+}
 // Run only under the disposable QA profile. Exercise the same reload path as F5.
 if (_r.stage == 0 && (_r.ticks == 4 || _r.ticks == 10)) {
     var _qa = file_text_open_write("qa.json");

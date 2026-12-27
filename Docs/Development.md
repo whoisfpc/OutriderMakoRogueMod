@@ -43,3 +43,7 @@ Tests/ScriptProbe.gml 的函数创建一个含数值字段的结构体并返回�
 ## Phase 2.5B · 带方法状态与重启
 
 RogueQaState 通过 onEnter 写入种子、onStep 递增。QA 新增 4 个条目（包括两个匿名方法），合计 11,023。标题 QA 等待 120 帧仍曾在 Script_Free 后异常，现与战斗场景一致，先 game_restart() 再从标题退出。所有 QA 必须在重启后重新调用函数生成当轮 probe.txt，值为 restart|121，并保留原回执及退出码检查。
+
+## Phase 2.5C · 动画与对象
+
+仅两个战斗 Smoke 包通过 Tests/Assets/Strip.ps1 在 Build 生成红绿菱形 32×16 PNG，注册 10 fps 精灵和 GUI 对象。第一轮从对象 image_index 取动画帧，在左下角绘制，并在临时表面读回中心像素。红、绿均正确才允许重进房间后的存档测试签发回执。正常构建、菜单 QA 和发布版不加载测试素材。
