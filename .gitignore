@@ -3,6 +3,14 @@
 /TestGame/
 /Reference/
 /Original/
+
+# .NET build output and local IDE settings
+[Bb]in/
+[Oo]bj/
+.vs/
+*.csproj.user
+*.suo
+
 /LocalMedia/*
 !/LocalMedia/00-录制指南.txt
 !/LocalMedia/V01/
