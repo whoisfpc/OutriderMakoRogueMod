@@ -1,6 +1,6 @@
 # Phase 2 后的首次 Release 测试
 
-**旧版 ZIP 0.1.0 已在本机部署。新版 [图形启动器](#launcher) 仅在项目副本验收。** 未公开上传。见 [安装说明](../Release/README.txt)。
+**旧版 ZIP 0.1.0 已在本机部署。新版 [图形启动器](#launcher) 已在本机 Steam 实测并保留安装。** 未公开上传。见 [安装说明](../Release/README.txt)。
 
 ## 验收清单
 
@@ -82,14 +82,21 @@ Windows x64、Steam 1.396.3.0、运行时 2023.11.1.160、字节码 17。验证�
 
 <a id="launcher"></a>
 
-## Phase 2.6C · Windows x64 单文件启动器
+## Phase 2.6C/D · Windows x64 单文件启动器
 
-**测试范围** 仅限项目副本。候选分发文件为 `Launcher/RogueLauncher.exe`，约 49.4 MiB。内含 .NET 10 Windows 桌面运行时、28 个原版文件的摘要和 133953 字节的 OMD1。无需玩家安装 .NET、PowerShell、UMT 或 G3M。禁止分发同级测试目录、游戏数据和开发工具。
+**适用版本** 使用 2.6D 修正版，停用 2.6C 候选。候选分发文件为 `Launcher/RogueLauncher.exe`，约 49.4 MiB。内含 .NET 10 Windows 桌面运行时、28 个原版文件的摘要和 133953 字节的 OMD1。无需玩家安装 .NET、PowerShell、UMT 或 G3M。禁止分发同级测试目录、游戏数据和开发工具。
 
 1. 关闭游戏，登录 Steam。双击启动器，核对自动识别的游戏目录，必要时手选包含 OutriderMako.exe 的文件夹。启动器自身建议放在游戏外。
-2. “安装 Mod”只支持已验证的 Steam 1.396.3.0。在游戏目录新增 `OutriderMakoRogue.win`（99372532 字节）和 `RogueLauncher/steam_appid.txt`（7 字节）。本机仅打开和关闭窗口时未观察到指定 .NET 解压目录中生成文件，实际总占用仍需计入启动器及可能产生的缓存，不能把资源复用的节省量直接当成净节省。
+2. “安装 Mod”只支持已验证的 Steam 1.396.3.0。在游戏目录新增 `OutriderMakoRogue.win`（99,372,532 字节）。首次启动 Mod 会在 `%LOCALAPPDATA%\OutriderMakoRogueLauncher-<路径摘要>\` 写入 7 字节的 steam_appid.txt。本机仅打开和关闭窗口时未观察到指定 .NET 解压目录中生成文件，实际总占用仍需计入启动器及可能产生的缓存，不能把资源复用的节省量直接当成净节省。
 3. “启动 Mod”使用原版程序加载额外数据。存档仍用 `%LOCALAPPDATA%\OutriderMakoRogueMod`，与旧版 0.1.0 共用。Steamworks 联网，测试版限制成就写入。启动器仅确认发出启动请求，游戏内读档和 Steam Cloud 行为待实测。“启动原版”调用 Steam 的 1072400 条目，沿用用户的 Steam 启动参数。
 4. 后续更新用新版本启动器识别旧数据摘要，再由原版重建并替换。没有在线更新服务。首版没有实际前序轻量版，仅用模拟旧版本验证。旧 ZIP 安装的 `RogueMod/` 原样保留，须按旧说明单独管理。
 5. “卸载 Mod”只处理摘要已知的轻量版及对应 App ID 文件，保留存档。原版更新导致校验失败时仍可卸载已识别的 Mod。文件冲突、安装中断或目录混有额外文件时，先备份并检查，切勿删除原版 data.win。
 
-**2.6D 待验收** 取得授权后，在真实安装和无预装 .NET 的干净 Windows x64 上验证双入口、启动失败处理、卸载重装、正式存档兼容、云同步及实际空间。当前 EXE 未签名，内置摘要只能校验内容，发布前还需确认可信分发及运行时许可告知。
+### 2026-12-27 · 2.6D 真实安装记录
+
+- **修复** 2.6C 在真实 Steam 目录首次启动出现 Code Error。项目副本复现，运行器在游戏子目录 RogueLauncher 查找 bgm_ui_book.ogg。加 -dir 仍报错；将工作目录移到游戏外可进入主循环。直接用游戏根目录并设置 SteamAppId 和 SteamGameId 仍生成 steam_appid.txt。已用旧候选卸载其两个新增文件，随后测试修正版。
+- **双入口** 实际使用修正版单文件的按钮完成安装、启动 Mod、启动原版、卸载、重装及再次启动 Mod。两次 Mod 进程均为原版 OutriderMako.exe 加 -game 和完整的 OutriderMakoRogue.win 路径。Steam 原版进程无此参数。三个进程均进入标题，退出码 0。重装后左下角显示 ROGUE MOD 0.1.0。仅在本机 Build/Acceptance26D 保留 D01 ModTitle.png（报错）、D02 SteamOriginal.png（全屏标题局部）和 D03 ReinstalledMod.png（重装后标题）。
+- **内容保护** 安装前逐文件备份原版和正式 Mod 用户目录至 Build/Acceptance26D 下的同名子目录。卸载后回到 71 个文件，含原版 28、旧版安装 30、原版用户文件 10、正式 Mod 用户文件 3。重装及回归后游戏与用户目录共 72 个文件，原有 71 个 SHA-256 均未变，新增数据与旧版 Mod 的 data.win 完全一致。另核对工作目录 App ID，已验证卸载时清理。未进入任何正式槽位。Steam 日志在原版启动时监视 5 个原版 .dat，未验证跨设备同步或 Mod 云存档。
+- **干净环境** Windows 沙盒关闭网络，未检测到标准位置的 .NET 10 核心及桌面运行时。仅映射只读 EXE、测试脚本、28 个原版文件和独立的结果目录。沙盒内用临时 Steam 注册表和 ACF 模拟游戏定位，单文件启动、安装哈希、卸载和正常退出通过。结果在 Clean/Result/report.txt。未在沙盒内安装 Steam 或运行游戏。
+- **占用** 本机 Build/Release26D/RogueLauncher.exe 为 51,830,087 字节，SHA-256 为 5E9E81C07C8A22E906FD6555854CBDB6855C03625EF7E2BB2935F6A065F8AA46。加数据和 App ID 共 151,202,626 字节，较旧安装目录 151,156,733 字节多 45,893 字节，未计文件系统开销、可能的运行时缓存和旧 ZIP。主要改进是玩家无需自行装工具，游戏目录减少重复文件。此次保留了旧安装，未回收其空间。
+- **边界** 尚未通过轻量版实际读写正式进度、实测跨版本升级、验证启动后错误的自动识别或签名。游戏内错误仍可能由运行器弹出。发布前需确认可信分发及运行时许可告知。

@@ -1,10 +1,16 @@
 # 开发进度与下次接续
 
-**Phase 2.6C 自包含图形启动器已在项目副本验证，未向 Steam 部署。** Phase 2 C3 开发版试玩和死亡保护回归通过。0.1.0 是本地技术验证版，已验证启动、重装、正式版存档写入与跨进程读档。用户亲测安装和卸载可行，玩家端依赖和完整副本仍需优化。未公开发布。
+**Phase 2.6D 修正版在 Steam 实测双入口、卸载、重装通过，已保留轻量版与旧版。** Phase 2 C3 开发版试玩和死亡保护回归通过。0.1.0 是本地技术验证版，已验证启动、重装、正式版存档写入与跨进程读档。用户亲测安装和卸载可行，单文件版已通过无预装 .NET 10 的离线 Windows 沙盒安装测试。未公开发布。
 
 **新会话入口。** 先按 [AGENTS.md](../AGENTS.md) 核对工作区，再按用户当次目标继续。下列待验收项和提案不等于已授权实施。收尾时 Steam 目录仍安装 0.1.0，原版和 Mod 的 data.win 及正式版槽 1 与验收哈希一致，游戏已关闭。下次操作前重新核实本机状态。
 
 **存档保护。** 正式版槽 1 的一次性测试授权已用完，该槽已有进度。自动化只用 [QA 槽 1](SaveSystem.md)，不要把 QA 档重新复制到正式版。开发构建只更新 TestGame，不会更新已安装的 0.1.0。
+
+## Phase 2.6D · Keep launcher workspace outside game to restore streamed audio
+
+- 基线 f2e0433。用户授权本轮 Steam 实际安装测试，要求保留两套存档。停用 2.6C 候选。修正版 Build/Release26D/RogueLauncher.exe 将工作目录移至 LocalAppData，修复运行器找不到 bgm_ui_book.ogg。见 [实机记录](Release.md#launcher)。
+- 通过新启动器在 Steam 安装、两次启动 Mod、一次启动原版、卸载及重装。三个标题进程均退出 0。轻量版仍安装，旧 RogueMod 目录保留。Build/Acceptance26D 下有两套用户目录备份及哈希清单。最终核对全部 71 个既有文件不变，游戏与启动器已关闭。正式存档未选槽。
+- 启动器副本测试、离线 Windows 沙盒模拟 Steam 库安装及卸载、共享及普通六场景回归通过，已恢复开发菜单。待验证轻量版实际续玩、跨设备云同步和跨版本更新。总占用计入自包含 EXE 与旧方案相近。下一步讨论玩家验收或后续玩法范围，未授权自动使用正式槽位或公开发布。
 
 ## Phase 2.6C · Publish self-contained Windows launcher with verified OMD installs
 

@@ -20,14 +20,20 @@ sealed class Installation
     public bool Legacy => Directory.Exists(Path.Combine(Root, "RogueMod"));
 
     // Add only hashes of previously shipped lightweight builds here.
-    public Installation(string root) : this(root, new HashSet<string>()) { }
+    public Installation(string root) : this(root, new HashSet<string>(),
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)) { }
 
-    internal Installation(string root, IReadOnlySet<string> previous)
+    internal Installation(string root, IReadOnlySet<string> previous, string local)
     {
         this.previous = previous;
-        Root = Path.GetFullPath(root);
+        Root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
         Data = Path.Combine(Root, "OutriderMakoRogue.win");
-        Work = Path.Combine(Root, "RogueLauncher");
+        // A child working directory makes the runner look for streamed OGGs there.
+        if (!Path.IsPathFullyQualified(local)) throw new IOException("无法定位本地应用数据目录。");
+        var key = SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Root.ToUpperInvariant()));
+        Work = Path.Combine(local, "OutriderMakoRogueLauncher-" + Convert.ToHexString(key.AsSpan(0, 8)));
+        if (Work.StartsWith(Root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new IOException("启动工作目录不能位于游戏目录内。");
         IdFile = Path.Combine(Work, "steam_appid.txt");
     }
 
@@ -53,10 +59,8 @@ sealed class Installation
     public State Inspect()
     {
         if (!Directory.Exists(Root) || Link(Root)) return State.Conflict;
-        if (!Path.Exists(Data) && !Path.Exists(Work)) return State.Missing;
-        if (!File.Exists(Data) || Link(Data) || !Directory.Exists(Work) || Link(Work)
-            || !File.Exists(IdFile) || Link(IdFile) || new FileInfo(IdFile).Length != AppId.Length
-            || File.ReadAllText(IdFile) != AppId) return State.Conflict;
+        if (!Path.Exists(Data)) return State.Missing;
+        if (!File.Exists(Data) || Link(Data)) return State.Conflict;
         string hash = Digest(Data);
         return hash == Target ? State.Current : previous.Contains(hash) ? State.Older : State.Conflict;
     }
@@ -74,10 +78,7 @@ sealed class Installation
         Verify();
         State before = Inspect();
         if (before is not (State.Missing or State.Older)) throw new IOException("安装状态已变化，请重新检查。");
-        var stage = Path.Combine(Root, ".rogue-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(stage);
-        var next = Path.Combine(stage, "new.win");
-        var id = Path.Combine(stage, "steam_appid.txt");
+        var next = Data + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             using var patch = Asset("release.omd");
@@ -86,46 +87,30 @@ sealed class Installation
             RequireClosed();
             if (before == State.Older)
                 File.Replace(next, Data, null);
-            else
-            {
-                File.WriteAllText(id, AppId);
-                File.Move(next, Data);
-                try { Directory.Move(stage, Work); }
-                catch { File.Delete(Data); throw; }
-            }
+            else File.Move(next, Data);
         }
-        finally
-        {
-            if (Directory.Exists(stage))
-            {
-                File.Delete(next);
-                File.Delete(id);
-                Directory.Delete(stage);
-            }
-        }
+        finally { File.Delete(next); }
+    }
+
+    void CheckWorkspace()
+    {
+        if (!Directory.Exists(Work) || Link(Work) || Directory.GetFileSystemEntries(Work).Length != 1
+            || !File.Exists(IdFile) || Link(IdFile) || new FileInfo(IdFile).Length != AppId.Length
+            || File.ReadAllText(IdFile) != AppId)
+            throw new IOException($"启动工作目录存在冲突，请检查 {Work}");
     }
 
     public void Uninstall()
     {
         RequireClosed();
         if (Inspect() is not (State.Current or State.Older)) throw new IOException("无法确认文件归属，已停止卸载。");
-        if (Directory.GetFileSystemEntries(Work).Length != 1) throw new IOException("RogueLauncher 中存在其他文件，请先移出。");
-        // Keep the large file recoverable until the workspace is removed.
-        string backup = Data + "." + Guid.NewGuid().ToString("N");
-        File.Move(Data, backup);
-        try
+        if (Path.Exists(Work))
         {
+            CheckWorkspace();
             File.Delete(IdFile);
             Directory.Delete(Work);
-            File.Delete(backup);
         }
-        catch
-        {
-            File.Move(backup, Data);
-            Directory.CreateDirectory(Work);
-            if (!Path.Exists(IdFile) && !Link(Work)) File.WriteAllText(IdFile, AppId);
-            throw;
-        }
+        File.Delete(Data);
     }
 
     public ProcessStartInfo StartInfo(bool mod)
@@ -134,6 +119,14 @@ sealed class Installation
         Verify();
         if (!mod) return new("steam://rungameid/" + AppId) { UseShellExecute = true };
         if (Inspect() != State.Current) throw new IOException("请先完成 Mod 安装或更新。");
+        if (!Path.Exists(Work))
+        {
+            Directory.CreateDirectory(Work);
+            if (Link(Work)) throw new IOException("工作目录不能是链接。");
+            using var output = File.Open(IdFile, FileMode.CreateNew, FileAccess.Write);
+            output.Write(System.Text.Encoding.ASCII.GetBytes(AppId));
+        }
+        CheckWorkspace();
         return new(Path.Combine(Root, Game)) {
             UseShellExecute = false, WorkingDirectory = Work, ArgumentList = { "-game", Data }
         };

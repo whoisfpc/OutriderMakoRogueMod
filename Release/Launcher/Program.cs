@@ -110,7 +110,7 @@ sealed class LauncherForm : Form
         }, "已发送启动请求。");
     }
 
-    internal async Task Check(string? root, Action? operation = null, string? success = null)
+    async Task Check(string? root, Action? operation = null, string? success = null)
     {
         busy = true;
         EnableActions(false);
@@ -135,7 +135,7 @@ sealed class LauncherForm : Form
                 State.Current => ("已安装  ·  0.1.0", "启动 Mod", "请保持 Steam 在线。Mod 使用独立存档，测试版不写入成就。"),
                 State.Older => ("有可用更新", "更新 Mod", "使用内置补丁升级，保留独立存档。"),
                 State.Missing => ("尚未安装", "安装 Mod", "需要约 95 MiB 空间。保留原版文件，Mod 使用独立存档。"),
-                _ => ("文件冲突", "安装 Mod", "请检查 OutriderMakoRogue.win 和 RogueLauncher 目录，未知文件不会被覆盖。")
+                _ => ("文件冲突", "安装 Mod", "请检查 OutriderMakoRogue.win，未知文件不会被覆盖。")
             };
             status.ForeColor = error != null || state == State.Conflict ? Red : Ink;
             message.Text = (error ?? success ?? hint) + (game.Legacy ? "\n检测到旧版 RogueMod 目录，将原样保留。" : "");

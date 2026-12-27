@@ -56,8 +56,8 @@ Release/Delta 是独立 net10.0 项目，不引用 UMT。OMD1 文件头为 4 字
 
 PatchFile.Apply 先检查传入的补丁摘要和原版摘要，严格限制记录边界，写入同目录唯一临时文件，检查长度及最终摘要后无覆盖地改名。运行器只收到已验证的输出。共享 QA 用同一还原流程；普通 TestGame 仍直接加载编译结果。
 
-## Phase 2.6C · 启动器
+## Phase 2.6C/D · 启动器
 
-Release/Launcher 为 net10.0-windows WinForms 项目，编译复用 PatchFile 和 Residual。Steam.cs 从注册表、libraryfolders.vdf 和 appmanifest_1072400.acf 查找游戏。Program.cs 负责界面与进程启动，Installation.cs 负责原版和安装状态校验、安装、更新、卸载及启动参数。原版用 Steam URI，Mod 用原版 EXE 和两个独立参数 `-game`、Mod 数据绝对路径，进程工作目录为游戏下的 RogueLauncher。
+Release/Launcher 为 net10.0-windows WinForms 项目，编译复用 PatchFile 和 Residual。Steam.cs 从注册表、libraryfolders.vdf 和 appmanifest_1072400.acf 查找游戏。Program.cs 负责界面与进程启动，Installation.cs 负责原版和安装状态校验、安装、更新、卸载及启动参数。原版用 Steam URI，Mod 用原版 EXE 和两个独立参数 `-game`、Mod 数据绝对路径，进程工作目录为 LocalAppData 下独立目录 OutriderMakoRogueLauncher-<路径摘要>，按游戏目录绝对路径区分，首次启动 Mod 时创建。工作目录若位于游戏目录内，运行器会从子目录查找流式音频并报错。
 
-打包时锁定 base.json 和补丁摘要。启动时不读取外置清单。安装先在游戏目录下的临时目录还原并复核，首次安装拒绝覆盖，更新仅允许已知旧摘要并用 File.Replace 替换。卸载只删除已确认的文件，不递归删除目录。异常时尝试回退，断电后不自动接管残留文件。
+打包时锁定 base.json 和补丁摘要。启动时不读取外置清单。安装先在游戏目录内用临时文件还原并复核，首次安装拒绝覆盖，更新仅允许已知旧摘要并用 File.Replace 替换。卸载只删除已确认的文件，不递归删除目录。工作目录需要恰好包含预期的 steam_appid.txt，若含未知文件则拒绝启动 Mod 和清理。断电后不自动接管残留文件。

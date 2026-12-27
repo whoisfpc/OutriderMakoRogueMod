@@ -87,3 +87,7 @@ Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自
 关闭游戏后执行 `pwsh -File ./Release/Package.ps1 -Launcher`。记下输出的 Build/<GUID> 路径，用 `pwsh -File ./Tests/Launcher/Check.ps1 -Work '该路径'` 在新建的嵌套副本验证。可用 `./Release/BuildLauncher.ps1 -Work '该路径'` 仅重建启动器。界面截图在该路径的 launcher.png。测试覆盖多库定位、安装、两种启动参数、模拟旧版本升级、文件冲突、原版变更和卸载，不实际启动正式游戏。另跑差分测试和共享回归。
 
 升级时同步维护发行版本、原版清单、补丁和还原目标摘要，并将已发布的轻量版目标摘要加入 Installation 的旧版集合。重新核验 28 个原版文件和新目标，禁止直接信任外部清单。
+
+## Phase 2.6D · 真实布局回归
+
+工作目录必须在游戏目录之外。Tests/Launcher/Check.ps1 使用独立临时目录，验证游戏子目录布局被拒绝、首次启动前可卸载、外部目录冲突时拒绝启动、已识别目录卸载清理。修改运行器布局后需按 Release.md 在项目副本验证实际标题，单纯核对启动参数不能发现流式音频路径错误。真实部署仅限单独授权的范围。

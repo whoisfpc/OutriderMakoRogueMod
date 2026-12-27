@@ -33,7 +33,8 @@ static class Tests
             File.Copy(file, Path.Combine(root, Path.GetFileName(file)));
         Assert(Steam.Detect(steam) == root, "secondary Steam library");
         Console.WriteLine("Local Steam detection (read only): " + Steam.Detect());
-        var game = new Installation(root);
+        Reject(() => new Installation(root, new HashSet<string>(), root));
+        var game = new Installation(root, new HashSet<string>(), dir);
         game.Verify();
         Assert(game.Inspect() == State.Missing, "clean");
         Reject(() => game.StartInfo(true));
@@ -42,7 +43,11 @@ static class Tests
         game.Install();
         Assert(game.Inspect() == State.Current, "install and digest");
         Reject(game.Install);
+        Assert(!Directory.Exists(game.Work), "install without workspace");
+        game.Uninstall();
+        game.Install();
         var info = game.StartInfo(true);
+        Assert(Path.GetDirectoryName(game.Work) == dir, "external working directory");
         Assert(info.FileName == Path.Combine(root, Installation.Game) && info.WorkingDirectory == game.Work
             && !info.UseShellExecute && info.ArgumentList.SequenceEqual(["-game",game.Data])
             && File.ReadAllBytes(game.IdFile).SequenceEqual("1072400"u8.ToArray()), "Mod command");
@@ -64,6 +69,7 @@ static class Tests
         string other = Path.Combine(game.Work, "extra");
         File.WriteAllText(other, "keep");
         Reject(game.Uninstall);
+        Reject(() => game.StartInfo(true));
         Assert(File.Exists(other), "extra file retained");
         File.Delete(other);
         File.WriteAllText(game.Data, "old");
@@ -71,7 +77,7 @@ static class Tests
         Reject(game.Install);
         Reject(() => game.StartInfo(true));
         Assert(File.ReadAllText(game.Data) == "old", "unrecognized data protected");
-        var update = new Installation(root, new HashSet<string>{ Convert.ToHexString(SHA256.HashData("old"u8)) });
+        var update = new Installation(root, new HashSet<string>{ Convert.ToHexString(SHA256.HashData("old"u8)) }, dir);
         Assert(update.Inspect() == State.Older, "recognized simulated prior version");
         update.Install();
         Assert(game.Inspect() == State.Current, "update");
@@ -84,6 +90,6 @@ static class Tests
         File.WriteAllBytes(config, bytes);
         game.Verify();
         Assert(game.Inspect() == State.Missing && File.ReadAllText(legacy) == "legacy"
-            && Directory.GetFiles(root).Length == 28, "uninstall after base change, originals and legacy intact");
+            && !Path.Exists(game.Work) && Directory.GetFiles(root).Length == 28, "uninstall after base change, originals and legacy intact");
     }
 }
