@@ -1,4 +1,5 @@
 #requires -Version 7.6
+param([switch]$VerifyOnly)
 $ErrorActionPreference='Stop'
 $repo=Split-Path $PSScriptRoot
 . "$repo/Tools/Project.ps1"
@@ -20,14 +21,24 @@ foreach($file in Get-ChildItem -LiteralPath $game -File){
 }
 if(@(Get-ChildItem $fixture -File).Count -ne 28){throw 'Unexpected game file count'}
 Write-Manifest $fixture "$pkg/base.json"
-foreach($name in 'Tools/GameData.ps1','Patches/Steam.ps1','Patches/Player.ps1','Patches/Fixes.ps1','Scripts/Player/QuickDash.gml','Scripts/Player/Arrival.gml','Scripts/Player/QuickPour.gml','Scripts/Fixes/EnemyAim.gml','Scripts/Release/Title.gml'){
+foreach($name in 'Tools/GameData.ps1','Scripts/Player/QuickDash.gml','Scripts/Player/Arrival.gml','Scripts/Player/QuickPour.gml','Scripts/Fixes/EnemyAim.gml','Scripts/Release/Title.gml'){
     New-Item -ItemType Directory -Path (Split-Path "$pkg/$name") -Force | Out-Null
     Copy-Item "$repo/$name" "$pkg/$name"
 }
+$dll=& "$repo/Tools/Compiler.ps1"
+Copy-Item -LiteralPath $dll -Destination "$pkg/Tools/RogueCompiler.dll"
 Copy-Item "$PSScriptRoot/Install.ps1","$PSScriptRoot/README.txt" $pkg
 git -C $repo rev-parse HEAD | Set-Content "$pkg/revision.txt"
 & "$pkg/Install.ps1" -GameDir $fixture -ToolDir "$repo/ThirdPartyTools/UndertaleModTool_v0.9.2.0-Windows"
 Write-Manifest "$fixture/RogueMod" "$pkg/installed.json"
 & "$pkg/Install.ps1" -GameDir $fixture -Uninstall
+if ($VerifyOnly) {
+    $installed=Get-Content "$pkg/installed.json" -Raw | ConvertFrom-Json -AsHashtable
+    if ($installed['data.win'] -ne 'D0B9DD523706C9A0D01136600E6F3112B6D331CF8E611E3CD0656C685324063C'){
+        throw 'Release data differs from verified 0.1.0'
+    }
+    Write-Host 'PASS 0.1.0 install, data hash and uninstall on fixture'
+    return
+}
 Compress-Archive "$pkg/*" "$repo/Build/$version.zip" -Force
 Write-Host "Packed Build/$version.zip"

@@ -45,3 +45,7 @@
 - 原版目录 %LOCALAPPDATA%\OutriderMako。Steam AutoCloud 日志显示监视其中 5 个存档。没有验证跨设备同步。Mod 使用 %LOCALAPPDATA%\OutriderMakoRogueMod，限制已知成就调用，仍共享 Steam 账号。
 - 经许可将刚生成的 QA 战斗存档复制到空白 Mod 槽 1，使用原版备份的设置初始化独立 ini，设为窗口化并选择槽 1。从标题成功读入，Build/ReleaseBaseline/play.log 记录 slot1 和 rm_iwato01 初始化完成。正式版进程 17028 的日志确认保存槽 1 并退出，文件从 9,495 增至 16,834 字节。新进程 8200 的 Build/ReleaseBaseline/reload.log 确认加载槽 1 并完成 rm_iwato01 初始化。重读前后该档 SHA-256 均为 A70A798B1C51B36035BE775BFDD925054E1603F41E8000611931FFF21253E9D5，原版 28 + 10 个文件仍一致。未从开场新游戏一路推进。新游戏请用空槽 0。勿将测试存档当作正常通关进度。
 - 安装版 Jump、Cling、死亡保护脚本和存读档脚本回读与通过回归的开发版一致。仍需在正式版用手柄对照 A → A → Y → X 和 A → Y → X。完整回归首次菜单 QA 在已写出回执并记录 Script_Free 后以 -1073741819 退出，未见 GML 报错。失败日志保存在 Build/ReleaseBaseline/TitleExit.log。原样重跑三个场景全部通过，退出异常原因未确定。
+
+## Phase 2.5D · 维护者构建
+
+维护者使用 .NET 10 SDK。新打包流程将项目编译的 RogueCompiler.dll 放入包内 Tools，玩家端仍需原有 PowerShell 和 UMT，无需 SDK。运行 `pwsh -File ./Release/Package.ps1 -VerifyOnly` 在 Build 独立副本试装、卸载，并对照已验证的 0.1.0 data.win 哈希，不覆盖现有 ZIP，不部署到 Steam。旧版 ZIP 及其安装记录保持不变。

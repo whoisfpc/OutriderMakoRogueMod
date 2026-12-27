@@ -6,6 +6,7 @@ namespace Rogue;
 
 public sealed partial class Module
 {
+    readonly GlobalDecompileContext context;
     readonly string root;
     readonly UndertaleData data;
     readonly List<string> scripts;
@@ -15,6 +16,7 @@ public sealed partial class Module
     public Module(string root, UndertaleData data, GlobalDecompileContext context)
     {
         this.root = root;
+        this.context = context;
         this.data = data;
         if (data.Scripts.Count != 11019) throw new InvalidDataException("Unexpected original script count");
         scripts = data.Scripts.Select(s => s.Name.Content).ToList();

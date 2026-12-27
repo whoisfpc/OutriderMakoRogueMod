@@ -8,6 +8,7 @@
     <UMT>../../ThirdPartyTools/UndertaleModTool_v0.9.2.0-Windows</UMT>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../Patches/*.cs" />
     <Reference Include="UndertaleModLib" HintPath="$(UMT)/UndertaleModLib.dll" Private="false" />
     <Reference Include="Underanalyzer" HintPath="$(UMT)/Underanalyzer.dll" Private="false" />
   </ItemGroup>

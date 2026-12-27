@@ -32,26 +32,24 @@ Test-FileSet $root $manifest
 if(!$ToolDir -or (Get-Item -LiteralPath "$ToolDir/UndertaleModLib.dll").VersionInfo.FileVersion -ne '0.9.2.0'){throw 'Specify UndertaleModTool 0.9.2.0 with -ToolDir'}
 foreach($lib in 'Underanalyzer','UndertaleModLib'){[void][Reflection.Assembly]::LoadFrom("$ToolDir/$lib.dll")}
 . "$PSScriptRoot/Tools/GameData.ps1"
-function Get-ModScript($name){Get-Content "$PSScriptRoot/$name.gml" -Raw}
+[void][Reflection.Assembly]::LoadFrom("$PSScriptRoot/Tools/RogueCompiler.dll")
 $data=Read-GameData "$root/data.win"
 $ctx=[UndertaleModLib.Decompiler.GlobalDecompileContext]::new($data)
-$patch=[UndertaleModLib.Compiler.CodeImportGroup]::new($data,$ctx,$data.ToolInfo.DecompilerSettings)
+$module=[Rogue.Module]::new($PSScriptRoot,$data,$ctx)
 $profile='OutriderMakoRogueMod'
 $save=Join-Path $env:LOCALAPPDATA $profile
 if((Test-Path -LiteralPath $save) -and (Get-Item -LiteralPath $save).LinkType){throw 'Linked save folder'}
 $data.GeneralInfo.Name.Content=$profile
 $data.GeneralInfo.FileName.Content=$profile
-& "$PSScriptRoot/Patches/Player.ps1" $patch $data $ctx -Release
-& "$PSScriptRoot/Patches/Fixes.ps1" $patch $data $ctx
-& "$PSScriptRoot/Patches/Steam.ps1" $data $patch
-$patch.QueueAppend('gml_Object_o_title_menu_Draw_64',(Get-ModScript Scripts/Release/Title))
-$result=$patch.Import()
+$module.Release()
+$result=$module.Patch.Import()
 if(!$result.Successful){throw ($result.Errors | Out-String)}
 $stage=Join-Path $root ("RogueMod-stage-"+[guid]::NewGuid())
 New-Item -Type Directory -Path $stage | Out-Null
 Write-GameData "$stage/data.win" $data
 $data=Read-GameData "$stage/data.win"
 $ctx=[UndertaleModLib.Decompiler.GlobalDecompileContext]::new($data)
+$module.Verify($data)
 if($data.Scripts.Count -ne 11019 -or $data.GeneralInfo.Name.Content -ne $profile -or $data.GeneralInfo.FileName.Content -ne $profile -or $data.Extensions[0].Options[2].Value.Content -ne 'RW5hYmxlZA=='){throw 'Isolation check failed'}
 $checks=@{
     GlobalScript_Jump='roguePour = true'

@@ -11,7 +11,7 @@
 | 赤蜜、红蜜、Red Nectar | 文本 8006，物品 37 | [掉落](../Reference/gml_GlobalScript_drop_functions.gml) 搜 `scr_get_drop_ame_chance`、`drop_ame`。库存和掉落常用 ame，涂抹效果常用 syrup。空库存提示 2035 |
 | 赤蜜壶（容器） | 文本 4024，物品 22 | 与同名天惠分开。若讨论“赤蜜壶掉率”，优先看物品 98 |
 | 跳跃、起跳 | 文本 771，状态 14 | [Jump](../Reference/gml_GlobalScript_Jump.gml) 检查 `is_dashable`、`dash_aim.target` 和目标的 `is_clingable` |
-| 飞扑、冲刺、扑头 | 跳跃接飞扑 13221，状态 74 | [Dash](../Reference/gml_GlobalScript_Dash.gml) 的 `fly_spd` 控制速度。[Mod 倍率](../Patches/Player.ps1) 影响这一段 |
+| 飞扑、冲刺、扑头 | 跳跃接飞扑 13221，状态 74 | [Dash](../Reference/gml_GlobalScript_Dash.gml) 的 `fly_spd` 控制速度。[Mod 倍率](../Patches/Development.cs) 影响这一段 |
 | 附着、站上头顶 | 状态 80 | [Cling](../Reference/gml_GlobalScript_Cling.gml) 搜 `_can_pour`、`get_interact(9)`。附着成功与撒蜜成功分开验收 |
 | 撒赤蜜、撒蜜、涂蜜 | 文本 13240，状态 112 | [AttackPourSyrup](../Reference/gml_GlobalScript_AttackPourSyrup.gml) 的 `pour` 检查库存，调用目标的 `poured(false)` 后扣 1。父对象 [p_object](../Reference/gml_Object_p_object_Create_0.gml) 更新 `poured_cnt` 和持续时间，特殊目标可能重写 |
 | 赤蜜飞洒、泼溅、引爆 | 文本 13250、30004 | [AttackTenchu](../Reference/gml_GlobalScript_AttackTenchu.gml) 状态 113 有径向飞洒分支。[syrup_functions](../Reference/gml_GlobalScript_syrup_functions.gml) 还区分 directional 和 in_center，不能把所有泼溅都归为同一招 |

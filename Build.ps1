@@ -28,18 +28,15 @@ if ($Audit){
     }
     Write-Host "Byte-identical round trip. Decompiled $count entries."
 }
-$null=& "$PSScriptRoot/Tools/Compiler.ps1"
+$dll=& "$PSScriptRoot/Tools/Compiler.ps1"
+[void][Reflection.Assembly]::LoadFrom($dll)
 $module=[Rogue.Module]::new($PSScriptRoot,$data,$ctx)
 $patch=$module.Patch
 if ($Smoke){& "$PSScriptRoot/Tests/Modules.ps1" $module $Room}
-# Queue patches in a stable order, then import once.
-$target=& "$PSScriptRoot/Patches/Room.ps1" $data $ctx $patch $Room $Smoke.IsPresent
-& "$PSScriptRoot/Patches/Core.ps1" $data $patch $saveProfile $target $Smoke.IsPresent
-& "$PSScriptRoot/Patches/Debug.ps1" $patch $Room $Smoke.IsPresent
-& "$PSScriptRoot/Patches/Player.ps1" $patch $data $ctx
-& "$PSScriptRoot/Patches/Fixes.ps1" $patch $data $ctx
-& "$PSScriptRoot/Patches/Steam.ps1" $data $patch
-& "$PSScriptRoot/Patches/Monitor.ps1" $patch $Room $Smoke.IsPresent
+$target,$order=& "$PSScriptRoot/Patches/Room.ps1" $data $Room $Smoke.IsPresent
+$data.GeneralInfo.Name.Content=$saveProfile
+$data.GeneralInfo.FileName.Content=$saveProfile
+$module.Development($target,$order,$Smoke.IsPresent,($Room -eq 'rm_title'))
 $result=$patch.Import()
 if(!$result.Successful){throw ($result.Errors | Out-String)}
 Write-GameData "$PSScriptRoot/Build/rogue.win" $data
@@ -48,6 +45,10 @@ $ctx=[UndertaleModLib.Decompiler.GlobalDecompileContext]::new($data)
 $module.Verify($data)
 if ($data.GeneralInfo.FileName.Content -ne $saveProfile -or $data.GeneralInfo.Name.Content -ne $saveProfile -or $data.Extensions[0].Options[2].Value.Content -ne 'RW5hYmxlZA=='){throw 'Isolation check failed'}
 $qaRoom=$Smoke -and $Room -ne 'rm_title'
+if (($data.Sprites.Name.Content -contains 'spr_rogue_qa') -ne $qaRoom -or
+    ($data.GameObjects.Name.Content -contains 'o_rogue_qa') -ne $qaRoom){
+    throw 'QA asset isolation mismatch'
+}
 $aimSource=Get-SourceText ($data.Code | Where-Object {$_.Name.Content -eq 'gml_GlobalScript_update_v2_functions'}) $ctx $data
 if ($aimSource -notmatch 'if \(!instance_exists\(o_player\.dash_aim\)\)\s*\{\s*return false;\s*\}\s*if \(o_player\.dash_aim\.target == arg0\)'){
     throw 'Missing enemy aim guard'

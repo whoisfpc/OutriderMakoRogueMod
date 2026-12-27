@@ -4,9 +4,9 @@
 
 Run.ps1 记录原版文件哈希，调用 Build.ps1，启动 TestGame 中的程序，退出后复核原版。直接执行 Build.ps1 只构建。两个入口可以从任意工作目录调用。
 
-1. Tools/Project.ps1 集中管理 Steam 路径、原版 SHA-256 和 GML 文件读取。Tools/GameData.ps1 封装 UndertaleModLib 读写与反编译。
+1. Tools/Project.ps1 集中管理 Steam 路径和原版 SHA-256。Tools/GameData.ps1 封装 UndertaleModLib 读写与反编译。
 2. Build.ps1 读取原版到内存。-Audit 额外验证无修改往返哈希，并把顶层条目导出到 Reference。正式构建不依赖导出结果。
-3. Patches 按下表顺序向同一个 CodeImportGroup 注册修改。一次 Import 后写入 Build/rogue.win，重新读取并检查脚本数、隔离配置、菜单、初始化和成就调用。
+3. Tools/Compiler.ps1 编译项目 C# 库。Patches/Room.ps1 只验证房间并提供房间名与订单，Patches/Development.cs 和 Gameplay.cs 按下表职责向同一个 CodeImportGroup 注册修改。一次 Import 后写入 Build/rogue.win，重新读取并检查脚本数、隔离配置、菜单、初始化和成就调用。
 4. 检查通过后更新 TestGame/data.win 与运行依赖。仅当本地 rogue.json 不存在时从 Config/rogue.json 初始化。每次构建覆盖前一次模式，不可并行运行。
 5. Run.ps1 的 -Smoke 路径检查回执、目录、保存时间及退出码。QA 逻辑与正常玩法共用调试事件，只有自动测试构建拼接 Tests 下的 GML。
 
@@ -30,9 +30,9 @@ Scripts/Core 管理初始化与配置加载，Scripts/Debug 管理标题、输�
 
 ## 关键取舍
 
-采用现有 PowerShell 和 UndertaleModLib，避免额外安装构建工具。每次从已校验的原版重新构建，防止多次注入。独立目录减少测试污染，但仍需检查 Steam 重定向和退出状态。历史验证见 [Phase 0](Phase0.md)。
+PowerShell 编排构建、测试与发布，C# 处理 GML 导入和原版接入，玩法仍用 GML。每次从已校验的原版重新构建，防止多次注入。独立目录减少测试污染，但仍需检查 Steam 重定向和退出状态。历史验证见 [Phase 0](Phase0.md)。
 
-## Phase 2.5A · 独立 GML 脚本验证
+## Phase 2.5A · 独立 GML 脚本验证（历史）
 
 仅 -Smoke 构建用 CodeImportGroup.QueueReplace 注册 Tests/ScriptProbe.gml，使用独立全局脚本名。自动创建仅在登记该脚本时开启。回读逐项核对原版 11,019 个脚本名称与顺序，QA 只允许额外的 RogueQaState 和 rogue_qa_probe 两项，并检查其全局初始化入口只在 QA 出现。菜单与战斗分别从不同事件调用新增函数。现有构建直接加载本机 UndertaleModLib 0.9.2.0，无需 dotnet SDK。独立 C# 工具尚未实施。
 
@@ -43,3 +43,9 @@ Scripts/Core 管理初始化与配置加载，Scripts/Debug 管理标题、输�
 ## Phase 2.5C · 图像与对象
 
 Module.AddStrip 将等宽横排 PNG 追加到 Default 纹理组，每张图独占一页，原点为左上角。AddGuiObject 绑定精灵并注册 Draw GUI。回读检查像素文件、帧切片、纹理组引用、速度与对象事件。未实现图集优化、精确碰撞或通用房间编辑。
+
+## Phase 2.5D · 接入规则
+
+- 完整 GML 用 Module.AddScript 声明入口和函数，依赖事件上下文的代码保留为 GML 片段。对象事件用 QueuePrepend / QueueAppend。开发专用逻辑见 Patches/Development.cs，C3、死亡保护和 Steam 成就限制共用 Patches/Gameplay.cs。
+- 仅必须深入原版函数的修改用 Bind。对内存反编译结果统一 LF，核对整段 UTF-8 文本 SHA-256，再按原始行号（从 1 开始）插入或替换。行号对应当前原版和反编译器，升级须重新审核，不依赖 Reference 参与构建。Slot 只处理自有模板的唯一占位符。
+- 先登记 QA 模块，再按房间、核心、调试、玩家、死亡保护、Steam 和监视器顺序导入。发布版只调用 Release()，不登记 QA 或开发入口。

@@ -18,7 +18,7 @@
 
 [项目架构](Docs/Architecture.md) · [设计思路与决策](Docs/Design.md) · [开发与验收标准](Docs/Development.md) · [原版代码入口](Docs/GameArchitecture.md) · [协作约定](AGENTS.md)
 
-使用本机 PowerShell 7.7、Steam 客户端和 ThirdPartyTools 下的 UndertaleModTool 0.9.2.0。先关闭原版和测试版游戏，在项目根目录执行命令。
+开发需要 .NET 10 SDK（本机 10.0.405）。修改 C# 后请使用新的 PowerShell 进程。使用本机 PowerShell 7.7、Steam 客户端和 ThirdPartyTools 下的 UndertaleModTool 0.9.2.0。先关闭原版和测试版游戏，在项目根目录执行命令。
 
 ```powershell
 # 构建并打开正常标题菜单
@@ -59,7 +59,7 @@ F2、F3、F6 仅在可操作且未暂停、未切换场景时生效。配置文�
 
 - 在 %LOCALAPPDATA% 下，原版使用 OutriderMako，菜单版使用 OutriderMakoRogue，快速进房版使用 OutriderMakoRogueQuick，自动测试使用 OutriderMakoRogueQA。自动测试会覆盖 QA 槽位 1。Steamworks 仍处于连接状态，已移除找到的成就写入调用，未验证账号与云同步完全隔离。
 - 快速模式复用 scr_dev_setup，选用所在区域的最后一单、任务 1 及原版开发预设装备。支持有 oDev_start_loc 的九个主区域编号房间和 _boss 房间。脚本会拒绝不存在或格式不符的房间。剧情、载具和 Boss 的特殊前置条件尚未逐房验证。
-- 底层通过 PowerShell 调用 UndertaleModLib，按原始 data.win 哈希限定版本。修改 Scripts 下的 GML 后重新构建。保留脚本数量检查，新增函数需重新测试退出稳定性。
+- 由 C# 构建库调用 UndertaleModLib，按原始 data.win 哈希限定版本。修改 Scripts 下的 GML 后重新构建。保留脚本数量检查，新增函数需重新测试退出稳定性。
 
 ### 自动验证
 
@@ -74,5 +74,3 @@ F2、F3、F6 仅在可操作且未暂停、未切换场景时生效。配置文�
 标题测试向菜单传入确认输入，检查存档选择对象。房间测试默认进入 rm_rekishi03，执行面板绘制、免伤、HP 与 POW 恢复、QA 配置热读取和越界值回退、重进房间、保存与读取。读取前会改变内存里的重生坐标，确认读取后坐标还原。测试完成后回到标题再退出。未覆盖真实键盘输入、完整剧情流程或跨进程续玩。
 
 战斗场景直接退出时曾在 Script_Free 附近间歇出现 0xC0000005。战斗 QA 改用 game_restart() 返回标题后退出。菜单 QA 也曾在写出回执后退出异常，原样重跑通过。手动游戏建议先返回标题再退出。脚本会如实报告非零退出码。正式版跨进程读档的实测记录见 [Release](Docs/Release.md#测试记录)。
-
-开发构建从 Phase 2.5B 起另需 .NET 10 SDK（本机 10.0.405）。从项目根目录用新的 PowerShell 进程运行 `pwsh -File ./Tests/Regression.ps1`，编译产物在 Build/Compiler。
