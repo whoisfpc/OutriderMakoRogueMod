@@ -42,7 +42,17 @@ public sealed partial class Module
             new Edit(47, Position.Replace, "is_damageable = !(is_muteki || is_td_muteki_time || global.rogue.god || is_dev_muteki());"));
         Bind("gml_GlobalScript_Dash", "FD3DE7F90AF967EE8AFDFDD2E920DF67760DBB9049DF40DD3545ACD47A6DC50A",
             new Edit(48, Position.Before, "fly_spd *= global.rogue.dash;"));
-        Gameplay();
+        Gameplay(tutorial: true);
+        // Only the automatic Cling branch passes a target. Reset it on every pour.
+        Bind("gml_GlobalScript_AttackPourSyrup", "FC1DF057C8F95C88DDB84402B4B37150DF3737C61956C2D0098086E882493C81",
+            new Edit(7, Position.Replace, "onEnter = function(arg0, arg1 = undefined)"),
+            new Edit(8, Position.After, "rogueQuickTarget = arg1;"),
+            new Edit(65, Position.Replace, Gml("Scripts/Player/TutorialPour")));
+        Bind("gml_GlobalScript_Tuto04", "D0A118AA3528C485A3235D99E0DA4B024F356B5384CBB87FB4160C7B6F9E2AA1",
+            new Edit(17, Position.Replace, "check_y: 231"),
+            new Edit(19, Position.Before, "rogueQuickDone = 0;"),
+            new Edit(30, Position.After, "rogueQuickDone = 0;"),
+            new Edit(89, Position.Replace, Gml("Scripts/Player/TutorialTasks")));
         Bind("gml_Object_o_tuto_Create_0", "83E1A5ED9E8804B019E779599A5E6C47B4C461A8648826BAA911DA6112794C6B",
             new Edit(104, Position.After, Gml("Scripts/Player/TutorialHint")));
         Patch.QueueAppend("gml_Object_o_tuto_Draw_64", Gml("Scripts/Player/TutorialDraw"));

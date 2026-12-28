@@ -31,4 +31,6 @@ o_input Step 调用 detect_control_device 和 receive_input_method。o_player Cr
 
 o_tuto 创建文本 13140 时一并构造飞扑撒蜜提示。切换语言或输入设备沿用原版刷新逻辑，按键图标依次为跳跃、交互、主攻击。Draw GUI 只在 rm_tuto04 且没有对话条时绘制。提示随教学对象管理，不写存档。0.1.0 发布构建保持原样。
 
-手动或快捷到达 AttackPourSyrup.pour 后，原版扣蜜并调用 o_tuto.pour_syrup。目标是 o_ene_tuto 时由 Tuto04.pour_done 勾选“撒赤蜜”。天诛攻击由原版另行判定。手动验收要对比 A → A 停留和 A → Y 自动撒蜜，再按 X 攻击，并检查切换设备后的图标。
+- A → A 附着后按 Y 或附着后再次按 Y，原版没有传入目标参数，成功扣蜜后通过 o_tuto.pour_syrup 和 Tuto04.pour_done 勾选“手动撒赤蜜”。
+- A → Y 的快捷分支通过状态机把附着目标传给 AttackPourSyrup.onEnter。每次进入都重设 rogueQuickTarget，只有在原版扣蜜回调中仍是同一只 o_ene_tuto 时，才勾选“飞扑撒蜜”。未成功撒蜜不计，快捷路径不能同时完成手动项。
+- 两项可以先后完成，Tuto04 重新创建或 init 时清空。天诛攻击由原版独立判定。手动验收对比两种操作、切换设备后的图标和任务完成特效。

@@ -8,4 +8,6 @@ if (room == rm_tuto04) {
         dash_aim.target = _dummy;
         o_input.interact = 0;
     }
+    // Manual pours from the same perch, before and after the lesson reset.
+    if (global.rogue.ticks == 155 || global.rogue.ticks == 195) o_input.interact = 0;
 }
