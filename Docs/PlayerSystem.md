@@ -26,3 +26,9 @@ o_input Step 调用 detect_control_device 和 receive_input_method。o_player Cr
 - [附着](../Scripts/Player/Arrival.gml) 每次进入 Cling 都重新初始化意图。只有从状态 74 直接到达同一实例时才消费 DashData 上的一次性标记。其他来源或受击后重进 Cling 均不会继承。
 - [自动撒蜜](../Scripts/Player/QuickPour.gml) 等待原版 _can_pour 条件，再检查目标、库存与武器，调用状态 112。库存只由原版 AttackPourSyrup 扣减。跳走仍可取消等待。X 沿用原版，瞄准其他目标时可能转为另一次飞扑。
 - 手动验收时建议 F7、F8、F9 对照 A → A 停留、A → X 和 A → Y → X。额外检查空库存、飞扑途中目标死亡、受击、转向及场景桩。暂未改变天气、掉率或 Boss 机制。
+
+## Phase 2.7 · 飞扑撒蜜教学（开发版）
+
+o_tuto 创建文本 13140 时一并构造飞扑撒蜜提示。切换语言或输入设备沿用原版刷新逻辑，按键图标依次为跳跃、交互、主攻击。Draw GUI 只在 rm_tuto04 且没有对话条时绘制。提示随教学对象管理，不写存档。0.1.0 发布构建保持原样。
+
+手动或快捷到达 AttackPourSyrup.pour 后，原版扣蜜并调用 o_tuto.pour_syrup。目标是 o_ene_tuto 时由 Tuto04.pour_done 勾选“撒赤蜜”。天诛攻击由原版另行判定。手动验收要对比 A → A 停留和 A → Y 自动撒蜜，再按 X 攻击，并检查切换设备后的图标。

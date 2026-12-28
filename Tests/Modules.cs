@@ -2,7 +2,7 @@ namespace Rogue;
 
 public sealed partial class Module
 {
-    void RegisterTests(bool menu, bool shared)
+    void RegisterTests(bool battle, bool shared)
     {
         AddScript("Tests/ScriptProbe", "rogue_qa_probe", [
             "RogueQaState",
@@ -10,7 +10,7 @@ public sealed partial class Module
             "anon@1@RogueQaState_rogue_qa_probe",
             "rogue_qa_probe"
         ]);
-        if (!menu) PreviewStrip("Tests/Assets/Draw");
+        if (battle) PreviewStrip("Tests/Assets/Draw");
         if (!shared) return;
         Patch.QueuePrepend("gml_Object_o_sys_Create_0", Gml("Tests/SharedBoot"));
         Patch.QueueAppend("gml_Object_o_title_menu_Draw_64", Gml("Tests/SharedTitle"));

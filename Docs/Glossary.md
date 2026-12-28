@@ -39,3 +39,7 @@
 ## Xbox 手柄与状态对照
 
 项目对话中的 A、B、X、Y 默认指 Xbox 面键。原版 [o_input Create](../Reference/gml_Object_o_input_Create_0.gml) 默认依次绑定跳跃／飞扑、副攻击、主攻击、交互／撒蜜。个性化配置见 [Option_Gamepad](../Reference/gml_GlobalScript_Option_Gamepad.gml)。[F8](Monitor.md) 显示实际面键，F7 显示生效的角色动作。
+
+## 实习室
+
+实习室 4「赤蜜的基础」（文本 13304）对应 rm_tuto04，说明文本为 13140。“撒赤蜜”（13240）和“天诛攻击”（13241）对应 Tuto04 的两个独立勾选项。rm_tuto00 为实习室入口。详见[飞扑撒蜜教学](PlayerSystem.md)。

@@ -14,6 +14,10 @@
 
 [游戏术语与脚本索引](Docs/Glossary.md) · [通关反馈与改造方向](Docs/Playthrough.md) · [画面取证索引](Docs/VisualChecks.md)
 
+## Phase 2.7 · 开发版教学
+
+运行 `.\Run.ps1 -Room rm_tuto04` 直达「赤蜜的基础」。飞扑撒蜜提示使用当前设备的按键图标。原版手动撒蜜和空中快捷撒蜜均可完成“撒赤蜜”，再由玩家按攻击键完成天诛。现有 0.1.0 玩家包不含这条教学提示。
+
 ## Phase 2 · C3 快捷撒蜜试玩
 
 用 `.\Run.ps1 -Room rm_iwato01` 启动，找一只可附着的普通怪物。默认 Xbox 手柄按 A 起跳，**空中锁定怪物后点按 Y**，等真子自动飞扑并完成撒蜜，再按 X 攻击。建议松开方向摇杆再按 X，避免原版转向下个目标。Y 对应交互键，改键后跟随游戏绑定。
@@ -31,6 +35,11 @@
 # 直接进入开发测试房间
 .\Run.ps1 -Room rm_rekishi03
 .\Run.ps1 -Room rm_iwato01
+
+# 教学入口、赤蜜第 4 课、原版测试房
+.\Run.ps1 -Room rm_tuto00
+.\Run.ps1 -Room rm_tuto04
+.\Run.ps1 -Room rm_test
 
 # 手动预览资产，默认 rm_iwato01，也可指定 -Room rm_rekishi03
 .\Run.ps1 -AssetTest
@@ -69,7 +78,7 @@ F2、F3、F6 仅在可操作且未暂停、未切换场景时生效。配置文�
 ### 隔离和限制
 
 - 在 %LOCALAPPDATA% 下，原版使用 OutriderMako，菜单版使用 OutriderMakoRogue，快速进房版使用 OutriderMakoRogueQuick，自动测试使用 OutriderMakoRogueQA。自动测试会覆盖 QA 槽位 1。Steamworks 仍处于连接状态，已移除找到的成就写入调用，未验证账号与云同步完全隔离。
-- 快速模式复用 scr_dev_setup，选用所在区域的最后一单、任务 1 及原版开发预设装备。支持有 oDev_start_loc 的九个主区域编号房间和 _boss 房间。脚本会拒绝不存在或格式不符的房间。剧情、载具和 Boss 的特殊前置条件尚未逐房验证。
+- 快速模式复用 scr_dev_setup、任务 1 及原版开发预设装备。九个主区域的编号房和 _boss 房使用区域最后一单。rm_test 和 rm_tuto00～rm_tuto10 使用开场订单 0。均须有 oDev_start_loc。脚本会拒绝不存在或格式不符的房间。剧情、载具和 Boss 的特殊前置条件尚未逐房验证。
 - 由 C# 构建库调用 UndertaleModLib，按原始 data.win 哈希限定版本。修改 Scripts 下的 GML 后重新构建。保留脚本数量检查，新增函数需重新测试退出稳定性。
 
 ### 自动验证

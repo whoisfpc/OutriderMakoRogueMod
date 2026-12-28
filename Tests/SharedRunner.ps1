@@ -47,7 +47,8 @@ function Assert-SharedRun($layout,$room,$qa,$log,$offset) {
     if ($lines -notcontains $marker) {throw "Missing QA title or wrong save path: $marker"}
     if (!($lines -match 'is_steam_api_available = 1')) {throw 'Steam integration not ready'}
     $tracks = @($lines -match '^QA resources \| 1292 \| 1206 \| bgm_')
-    if (!($tracks -match 'bgm_title_menu$') -or ($room -ne 'rm_title' -and !($tracks -match 'bgm_field_theme_'))) {
+    $music=if ($room -like 'rm_tuto*'){'bgm_tutorial$'}elseif ($room -eq 'rm_test'){'bgm_field_theme_mayoi$'}else{'bgm_field_theme_'}
+    if (!($tracks -match 'bgm_title_menu$') -or ($room -ne 'rm_title' -and !($tracks -match $music))) {
         throw "Unexpected resource evidence: $tracks"
     }
     Write-Host "Shared runner: $tracks"

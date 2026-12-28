@@ -22,11 +22,11 @@ try {
     }
     & "$root/Build.ps1" -AssetTest
     if ($SharedRunner) {
-        foreach ($room in 'rm_title','rm_rekishi03','rm_iwato01') {
+        foreach ($room in 'rm_title','rm_rekishi03','rm_iwato01','rm_tuto04') {
             & "$root/Run.ps1" -SharedRunner -Smoke -Room $room
         }
     }
-    foreach ($room in 'rm_rekishi03','rm_iwato01','rm_title') {
+    foreach ($room in 'rm_test','rm_tuto00','rm_tuto04','rm_rekishi03','rm_iwato01','rm_title') {
         & "$root/Run.ps1" -Smoke -Room $room
     }
 } finally {

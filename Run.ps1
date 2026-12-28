@@ -60,7 +60,9 @@ try {
         }
         $files=@('phase1.txt','probe.txt')
         $expected="rm_title|menu|$test\"
-        if ($Room -ne 'rm_title'){
+        if ($Room -match '^rm_(test|tuto\d\d)$'){
+            $expected="$Room|practice|$test\"
+        } elseif ($Room -ne 'rm_title'){
             $files+='outridermako_save1.dat'
             $patterns=@('\|START$','\|STATE\|Idle\|Jump\|','\|PRESS\|A$','\|NECTAR\|','\|TARGET\|','\|STOP$')
             if ($Room -eq 'rm_iwato01'){

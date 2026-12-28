@@ -97,3 +97,9 @@ Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自
 关闭游戏后，`-VerifyOnly` 只编译并回读正式数据，`-Delta` 额外验证补丁及还原结果，不带参数完成全流程。保留 `-Launcher` 作为完整打包的兼容参数。每次都使用独立 Build/<GUID>，不会写入 Steam。正式数据与补丁哈希不匹配时停在对应阶段，在输出目录核对差异，不跳过检查。
 
 `./Release/Package.ps1` 通过 Release/PlayerZip.ps1 在本轮 Build/<GUID> 下生成 OutriderMako-RogueMod-0.1.0-win-x64.zip。只收录指定的 EXE、PlayerGuide.txt（包内 README.txt）和本地运行时包自带的三份许可及告知文档，逐项回读并核对 SHA-256。对已验收的 EXE 可用 `./Release/PlayerZip.ps1 -LauncherDir ./Build/Release26D -OutputDir <已存在的空目录>` 另行打包。不会覆盖已有同名 ZIP。重建 EXE 后须重新验收。
+
+## Phase 2.7 · 进房与教学
+
+Tools/Compiler.ps1 在读取 dotnet build 管道期间按 UTF-8 解码，finally 恢复调用者的控制台输出编码。验证时可在单独的 PowerShell 7.6+ 会话设为代码页 936，再运行构建检查中文及返回后的编码。
+
+普通回归新增 rm_test、rm_tuto00 和 rm_tuto04。Tests/Room/Practice.gml 检查目标房、玩家、HUD、可操作状态和对应敌人或教学对象，独立回执后重启。第 4 课在 QA 目录保存 practice.png，模拟起跳、指定训练敌人和交互输入，检查撒蜜从未勾选变为勾选、库存减一、提示未换行。共享回归也检查第 4 课及教学音乐。原有战斗、存读档与菜单检查仍独立执行。

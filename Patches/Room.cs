@@ -15,8 +15,12 @@ public sealed partial class Module
         if (string.IsNullOrEmpty(room) || (smoke && room == "rm_title")) return ("-1", 0);
         var match = Regex.Match(room, @"^rm_([a-z]+)([0-9]{2}|_boss)$");
         var level = data.Rooms.SingleOrDefault(r => r.Name.Content == room);
-        if (!match.Success || !Orders.TryGetValue(match.Groups[1].Value, out int order)
-            || level == null || !level.GameObjects.Any(o => o.ObjectDefinition?.Name.Content == "oDev_start_loc"))
+        int order;
+        if (room == "rm_test" || Regex.IsMatch(room, @"^rm_tuto(0[0-9]|10)\z"))
+            order = 0; // Avoid the boss-route music override in practice rooms.
+        else if (!match.Success || !Orders.TryGetValue(match.Groups[1].Value, out order))
+            throw new InvalidDataException("Unsupported room: " + room);
+        if (level == null || !level.GameObjects.Any(o => o.ObjectDefinition?.Name.Content == "oDev_start_loc"))
             throw new InvalidDataException("Unsupported room: " + room);
         return (room, order);
     }

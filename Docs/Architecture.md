@@ -46,7 +46,7 @@ Module.AddStrip 将等宽横排 PNG 追加到 Default 纹理组，每张图独�
 
 ## Phase 2.5D · 接入规则
 
-- 完整 GML 用 Module.AddScript 声明入口和函数，依赖事件上下文的代码保留为 GML 片段。对象事件用 QueuePrepend / QueueAppend。开发专用逻辑见 Patches/Development.cs，C3、死亡保护和 Steam 成就限制共用 Patches/Gameplay.cs。
+- 完整 GML 用 Module.AddScript 声明入口和函数，依赖事件上下文的代码保留为 GML 片段。对象事件用 QueuePrepend / QueueAppend。开发专用逻辑见 Patches/Development.cs（含 2.7 的教学提示），C3、死亡保护和 Steam 成就限制共用 Patches/Gameplay.cs。
 - 仅必须深入原版函数的修改用 Bind。对内存反编译结果统一 LF，核对整段 UTF-8 文本 SHA-256，再按原始行号（从 1 开始）插入或替换。行号对应当前原版和反编译器，升级须重新审核，不依赖 Reference 参与构建。Slot 只处理自有模板的唯一占位符。
 - 先登记 QA 模块，再按房间、核心、调试、玩家、死亡保护、Steam 和监视器顺序导入。发布版只调用 BuildRelease()，不登记 QA 或开发入口。
 

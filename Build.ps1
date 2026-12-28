@@ -47,11 +47,15 @@ $data=Read-GameData "$PSScriptRoot/Build/rogue.win"
 $ctx=[UndertaleModLib.Decompiler.GlobalDecompileContext]::new($data)
 $module.Verify($data)
 if ($data.GeneralInfo.FileName.Content -ne $saveProfile -or $data.GeneralInfo.Name.Content -ne $saveProfile -or $data.Extensions[0].Options[2].Value.Content -ne 'RW5hYmxlZA=='){throw 'Isolation check failed'}
-$qaRoom=$Smoke -and $Room -ne 'rm_title'
+$qaRoom=$Smoke -and $Room -notmatch '^rm_(title|test|tuto\d\d)$'
 $hasStrip=$qaRoom -or $AssetTest
 if (($data.Sprites.Name.Content -contains 'spr_rogue_qa') -ne $hasStrip -or
     ($data.GameObjects.Name.Content -contains 'o_rogue_qa') -ne $hasStrip){
     throw 'QA asset isolation mismatch'
+}
+foreach ($event in 'Create_0','Draw_64'){
+    $hint=Get-SourceText ($data.Code | Where-Object {$_.Name.Content -eq "gml_Object_o_tuto_$event"}) $ctx $data
+    if ($hint -notmatch 'rogueHint' -or $hint -notmatch '13140'){throw "Missing tutorial hint in $event"}
 }
 $aimSource=Get-SourceText ($data.Code | Where-Object {$_.Name.Content -eq 'gml_GlobalScript_update_v2_functions'}) $ctx $data
 if ($aimSource -notmatch 'if \(!instance_exists\(o_player\.dash_aim\)\)\s*\{\s*return false;\s*\}\s*if \(o_player\.dash_aim\.target == arg0\)'){
