@@ -3,9 +3,12 @@ if (other.roguePending && _can_pour)
 {
     other.roguePending = false;
     if (clingobj.condition.is_pourable && global.inventory.equip.main_wep != 2
-        && global.inventory.get_item_num(37) > 0)
+        __STOCK_GUARD__)
     {
-        sm.change_state(112__TUTORIAL_TARGET__);
-        exit;
+        __EMPTY_FEEDBACK__
+        {
+            sm.change_state(112__TUTORIAL_TARGET__);
+            exit;
+        }
     }
 }

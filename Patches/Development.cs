@@ -42,7 +42,7 @@ public sealed partial class Module
             new Edit(47, Position.Replace, "is_damageable = !(is_muteki || is_td_muteki_time || global.rogue.god || is_dev_muteki());"));
         Bind("gml_GlobalScript_Dash", "FD3DE7F90AF967EE8AFDFDD2E920DF67760DBB9049DF40DD3545ACD47A6DC50A",
             new Edit(48, Position.Before, "fly_spd *= global.rogue.dash;"));
-        Gameplay(tutorial: true);
+        Gameplay(previewFeatures: true);
         // Only the automatic Cling branch passes a target. Reset it on every pour.
         Bind("gml_GlobalScript_AttackPourSyrup", "FC1DF057C8F95C88DDB84402B4B37150DF3737C61956C2D0098086E882493C81",
             new Edit(7, Position.Replace, "onEnter = function(arg0, arg1 = undefined)"),

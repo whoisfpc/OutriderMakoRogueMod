@@ -103,3 +103,5 @@ Regression.ps1 检查 -AssetTest 与 -Smoke 互斥并构建默认预览，不自
 Tools/Compiler.ps1 在读取 dotnet build 管道期间按 UTF-8 解码，finally 恢复调用者的控制台输出编码。验证时可在单独的 PowerShell 7.6+ 会话设为代码页 936，再运行构建检查中文及返回后的编码。
 
 普通回归新增 rm_test、rm_tuto00 和 rm_tuto04。Tests/Room/Practice.gml 检查目标房、玩家、HUD、可操作状态和对应敌人或教学对象，独立回执后重启。第 4 课在 QA 目录保存 practice.png，模拟起跳、指定训练敌人和交互输入，检查提示未换行和两项初始为空。验证飞扑撒蜜只勾第二项，同一目标上再手动撒蜜两项均已勾选，调用教程 init 清空后再手动撒蜜只勾第一项。每次消耗一份赤蜜，天诛攻击始终未勾选。截图 practice-quick.png 和 practice-manual.png 仅保留在 QA 目录。共享回归也检查第 4 课及教学音乐。原有战斗、存读档与菜单检查仍独立执行。
+
+第 4 课 QA 先临时清空赤蜜，起跳并指定训练敌人按交互，检查库存仍为零、未进入飞扑或撒蜜、两项未勾选、原版消息列表恰有一条文本 2035。截图 practice-empty.png 留在 QA 目录。恢复库存后继续两种撒蜜的独立判定测试。
