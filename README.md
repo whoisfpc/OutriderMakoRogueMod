@@ -2,6 +2,8 @@
 
 **[项目路线图](Docs/Roadmap.md)** · 查看当前阶段、后续计划和已完成节点。
 
+Phase 2.8 · [游戏资料库与录像索引](Docs/VideoIndex.md) · [本地录像目录](LocalMedia/FullGame/)
+
 ## 本地发布版 0.1.0
 
 推荐使用 [轻量版启动器](Docs/Release.md#launcher)。将 `OutriderMako-RogueMod-0.1.0-win-x64.zip` 完整解压到游戏目录之外，打开 RogueLauncher.exe，核对 Steam 目录，安装后点击“启动 Mod”。标题左下角显示 ROGUE MOD 0.1.0。Steam 库原条目仍启动原版。若之前用过旧版，两种 Mod 入口共用 `%LOCALAPPDATA%\OutriderMakoRogueMod`，请保留备份。

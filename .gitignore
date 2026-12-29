@@ -12,6 +12,9 @@
 *.suo
 
 /LocalMedia/*
+!/LocalMedia/FullGame/
+/LocalMedia/FullGame/*
+!/LocalMedia/FullGame/README.md
 !/LocalMedia/00-录制指南.txt
 !/LocalMedia/V01/
 /LocalMedia/V01/*

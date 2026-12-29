@@ -40,6 +40,18 @@
 
 项目对话中的 A、B、X、Y 默认指 Xbox 面键。原版 [o_input Create](../Reference/gml_Object_o_input_Create_0.gml) 默认依次绑定跳跃／飞扑、副攻击、主攻击、交互／撒蜜。个性化配置见 [Option_Gamepad](../Reference/gml_GlobalScript_Option_Gamepad.gml)。[F8](Monitor.md) 显示实际面键，F7 显示生效的角色动作。
 
+## 历史之丘委托与奖励
+
+见 [FG01 流程](Walkthrough.md) 和[天惠画面](Blessings.md)。按[任务表](../Reference/gml_GlobalScript_master_tasks.gml)查物品编号，再由物品表查名称文本。
+
+| 名称 | 物品编号 | 名称文本号 | 说明 |
+| --- | --- | --- | --- |
+| 霞结晶 | 68 | 5000 | 能见内委托 |
+| 雀结晶、椛结晶、花梨结晶 | 69、70、71 | 5003、5006、5018 | 阿美尔委托。工作记录 22010 漏列雀结晶，FG01 27:05 订单和任务表均有三项 |
+| 古今通鉴 | 59 | 6000 | 户衣子的历史书 |
+| 莱拉之眼 | 100 | 12545 | FG01 24:43 获得 |
+| 穷鼠的秘剑 | 102 | 12551 | FG01 24:35 高亮候选 |
+
 ## 实习室
 
 实习室 4「赤蜜的基础」（文本 13304）对应 rm_tuto04，说明文本为 13140。原版“撒赤蜜”（13240）在开发版显示为“手动撒赤蜜”（pouring.checkmark），另加“飞扑撒蜜”（rogueQuickDone）。“天诛攻击”（13241）仍独立判定。rm_tuto00 为实习室入口。详见[飞扑撒蜜教学](PlayerSystem.md)。
