@@ -1,6 +1,6 @@
 # Outrider Mako Rogue Mod 项目路线图
 
-**Phase 2.8 全流程录像研究完成。[游戏资料库](VideoIndex.md)已覆盖九区主线，下一步讨论 Phase 3 单局规则。**
+**Phase 2.8 全流程录像初查完成。后续改动具体关卡或 Boss 时按[录像索引](VideoIndex.md)回看相关片段。下一步讨论 Phase 3 单局规则。**
 
 ## 当前与后续
 
