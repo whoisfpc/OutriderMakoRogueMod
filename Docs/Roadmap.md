@@ -1,6 +1,6 @@
 # Outrider Mako Rogue Mod 项目路线图
 
-**Phase 2.8 进行中。已收录首段录像，下一步从户衣子配送途中接续[游戏资料库](VideoIndex.md)。**
+**Phase 2.8 进行中。[游戏资料库](VideoIndex.md)已登记九集，FG01 已复核至户衣子战后返厅，下一步分析 FG02 夜垂岩户。**
 
 ## 当前与后续
 
