@@ -2,6 +2,52 @@
 
 [录像索引](VideoIndex.md) · [地图](Maps.md) · [天气与赤蜜术语](Glossary.md)
 
+## Phase 3 · 七张候选地图的敌人分布
+
+本地 1.396.3.0 原版 data.win 哈希与发布清单一致。统计七区编号房（rm_区域前缀加数字），排除 Boss 房、孤狼细道、道善的宵宫及其他房间。每格为 **直接摆放实例数 / 生成点数**，横线表示两者都没有。两列不能相加当作实战遭遇数。
+
+- 直接摆放按 o_ene_ 前缀统计，629 个实例、24 种对象。另有 401 个 o_spawn_loc1～3 点位，按房间记录的 ImageIndex 对照 [p_spawn_loc](../Reference/gml_Object_p_spawn_loc_Create_0.gml) 和 [get_enemy_obj](../Reference/gml_GlobalScript_spawn_functions.gml) 的 0–22 映射，额外发现 gyoura、gyugyu。映射中的 goro 未在这批点位检出。
+- 共 26 种对象标识，不能据此认定有 26 种独立打法或都能自由移植。行为线索取自 Create 注册状态，未验证触发概率、通行条件和实际频率。点击对象名查看入口，中文名待画面对照。额外查阅 [Chigumo](../Reference/gml_GlobalScript_Chigumo_Attack.gml)、[Hou](../Reference/gml_GlobalScript_Hou_Attack.gml)、[Kano](../Reference/gml_GlobalScript_Kano_Attack.gml) 攻击脚本。
+- [o_spawner](../Reference/gml_Object_o_spawner_Create_0.gml) 另有动态生成逻辑，默认候选为 ameboushi、kulala、dorangon，权重 45、45、10。未统计运行时改写、刷怪次数、任务触发、召唤或复活。
+
+| 对象后缀 | 行为线索 | 历史之丘 | 夜垂岩户 | 星落山 | 弥美乃之园 | 枫之村 | 假面墓地 | 悲奴子的悲奴门 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [ameboushi](../Reference/gml_Object_o_ene_ameboushi_Create_0.gml) | 巡逻、冲锋、射击 | 22/3 | 45/4 | 15/0 | 14/0 | 3/0 | 24/7 | 32/6 |
+| [ameda](../Reference/gml_Object_o_ene_ameda_Create_0.gml) | 潜藏、现身、钻地 | — | — | — | — | — | — | 13/0 |
+| [bofuri](../Reference/gml_Object_o_ene_bofuri_Create_0.gml) | 巡逻、攻击、后撤 | — | — | 2/0 | 2/0 | — | — | 3/5 |
+| [chigumo](../Reference/gml_Object_o_ene_chigumo_Create_0.gml) | 圆形标记、爆炸判定 | — | — | — | — | — | 2/3 | 2/0 |
+| [daifuku](../Reference/gml_Object_o_ene_daifuku_Create_0.gml) | 保持距离、跳跃、冲锋、投掷 | — | — | 1/1 | — | 1/0 | — | 0/1 |
+| [dento](../Reference/gml_Object_o_ene_dento_Create_0.gml) | 追击、隐现、突进应对 | — | — | 4/0 | 0/4 | 8/0 | 1/0 | 1/2 |
+| [dorangon](../Reference/gml_Object_o_ene_dorangon_Create_0.gml) | 沿路径追击、攻击 | 8/2 | 14/11 | 10/0 | 11/6 | — | 13/0 | 11/10 |
+| [gyokuro](../Reference/gml_Object_o_ene_gyokuro_Create_0.gml) | 移动到射击位置、射击 | 0/3 | 9/6 | 15/0 | 5/14 | 3/0 | 7/21 | 9/22 |
+| [gyoura](../Reference/gml_Object_o_ene_gyoura_Create_0.gml) | 射击、三向射击、后撤 | — | — | 0/2 | 0/3 | — | 0/1 | 0/2 |
+| [gyugyu](../Reference/gml_Object_o_ene_gyugyu_Create_0.gml) | 巡逻、后撤，攻击方式待查 | — | 0/1 | — | 0/1 | — | — | 0/3 |
+| [honekaburi](../Reference/gml_Object_o_ene_honekaburi_Create_0.gml) | 追击、攻击、突进应对 | — | — | — | 0/4 | — | 1/16 | — |
+| [hou](../Reference/gml_Object_o_ene_hou_Create_0.gml) | 待机、发射绿弹 | 1/0 | 18/0 | 8/0 | 7/4 | 1/0 | 4/7 | 2/20 |
+| [houtobi](../Reference/gml_Object_o_ene_houtobi_Create_0.gml) | 跳跃、共用 Hou_Attack | — | 5/0 | 4/0 | 2/0 | 4/0 | 0/6 | 2/19 |
+| [kageusu](../Reference/gml_Object_o_ene_kageusu_Create_0.gml) | 追击、瞬移、攻击 | — | — | — | — | — | 14/11 | — |
+| [kano](../Reference/gml_Object_o_ene_kano_Create_0.gml) | 蓄力、定向发射绿弹 | — | — | — | — | — | 6/0 | 6/0 |
+| [koromi](../Reference/gml_Object_o_ene_koromi_Create_0.gml) | 守卫、追击、攻击 | 2/0 | 1/2 | 14/4 | 9/5 | 4/0 | 3/3 | 2/10 |
+| [kulala](../Reference/gml_Object_o_ene_kulala_Create_0.gml) | 直线或路径追击 | 13/3 | 10/4 | 13/3 | 17/2 | 7/0 | 18/8 | 14/0 |
+| [mari](../Reference/gml_Object_o_ene_mari_Create_0.gml) | 翻滚、拉开距离、攻击 | — | 7/3 | 4/0 | 1/4 | 4/0 | 0/2 | 3/7 |
+| [morizaru](../Reference/gml_Object_o_ene_morizaru_Create_0.gml) | 保持距离、追击、翻滚 | 1/0 | — | 5/3 | 2/6 | 8/0 | 2/0 | 1/3 |
+| [okemori](../Reference/gml_Object_o_ene_okemori_Create_0.gml) | 拟态、巡逻、激光 | — | — | — | 0/4 | — | 0/2 | 1/10 |
+| [ponge](../Reference/gml_Object_o_ene_ponge_Create_0.gml) | 飞行，伤害方式待查 | — | 3/0 | 8/14 | 0/10 | — | 0/7 | 9/16 |
+| [pongyo](../Reference/gml_Object_o_ene_pongyo_Create_0.gml) | 巡逻、跳跃攻击 | — | — | — | — | — | — | 22/0 |
+| [rokume](../Reference/gml_Object_o_ene_rokume_Create_0.gml) | 单发、放射射击 | — | — | 2/1 | 0/2 | — | 0/2 | 0/5 |
+| [tetsu](../Reference/gml_Object_o_ene_tetsu_Create_0.gml) | 读取重叠路径、绕行 | — | — | 4/0 | 12/0 | — | — | 5/0 |
+| [yora](../Reference/gml_Object_o_ene_yora_Create_0.gml) | 沿路径追击、攻击 | — | — | — | — | — | 0/2 | 1/7 |
+| [zato](../Reference/gml_Object_o_ene_zato_Create_0.gml) | 奔跑、跳跃、剑矛攻击 | — | — | 0/5 | — | — | 1/8 | 1/3 |
+| 两种来源去重 | 对象种数 | 7 | 10 | 17 | 18 | 10 | 20 | 24 |
+
+### 重复感与复查顺序
+
+历史之丘 47 个直接摆放实例中，ameboushi 与 kulala 占 35 个。七区这两种共 247 个，连同 dorangon 为 314/629。先核对高频组合和生成器是否在同一段路线重复出现。另一端，okemori 仅直接摆放 1 个，却有 16 个生成点，不能仅凭摆放量判断稀有程度。
+
+1. FG01 10:02、15:15、15:43 对照红柱空地与工作台，确认同一地标折返时目标是否重生。FG02 的现有敌人记录集中在决战，另找普通房间与 FG01 对照。
+2. FG07 18:40、34:25 和 FG08 03:40、29:10 作为复查起点，寻找瞬移、拟态、跳跃等行为的可辨画面。尚未把这些时间点与具体对象绑定。
+3. 后续每种记录外观、攻击预警、玩家应对、能否附着或撒蜜、天气变化、掉落及地形依赖。优先区分同一招的变体与迫使玩家改变打法的敌人。
+
 ## FG01 · 历史之丘
 
 | 时间 | 可复查画面 | 待核实 |

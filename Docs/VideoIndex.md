@@ -1,6 +1,6 @@
 # 游戏资料库 · Phase 2.8
 
-[流程与委托](Walkthrough.md) · [地图](Maps.md) · [敌人](Enemies.md) · [Boss](Bosses.md) · [天惠](Blessings.md) · [术语](Glossary.md)
+[流程与委托](Walkthrough.md) · [地图](Maps.md) · [敌人](Enemies.md) · [道具与机制](Items.md) · [Boss](Bosses.md) · [天惠](Blessings.md) · [术语](Glossary.md)
 
 ## 分集索引
 
