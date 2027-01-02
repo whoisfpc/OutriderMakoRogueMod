@@ -22,7 +22,7 @@ Run.ps1 记录原版文件哈希，调用 Build.ps1，启动 TestGame 中的程�
 
 ## 模块边界
 
-发布构建由 Release/Package.ps1 校验原版输入，在独立副本上调用 Patches/Release.cs 的 BuildRelease。它使用与开发构建相同的 Gameplay() 处理玩家、死亡保护和成就限制，设置独立存档及标题。写入 release.win 后重新读取并校验脚本、初始化顺序、存档名称、Steamworks 选项及调试逻辑隔离。通过目标摘要校验后才生成 OMD1、验证还原、编译启动器和打包。原版 options.ini 不改动。细节见 [Release](Release.md)。
+发布构建由 Release/Package.ps1 校验原版输入，在独立副本上调用 Patches/Release.cs 的 BuildRelease。它使用与开发构建相同的 Gameplay() 处理玩家、死亡保护和成就限制，设置独立存档及标题。写入 release.win 后重新读取并校验脚本、初始化顺序、存档名称、Steamworks 选项及调试逻辑隔离。通过目标摘要校验后才生成 OMD1、验证还原、编译启动器和打包。原版 options.ini 不改动。细节见 [Release](Workflow/Release.md)。
 
 Scripts/Core 管理初始化与配置加载，Scripts/Debug 管理标题、输入和面板。脚本片段共享所在事件的作用域。Init 中的 __ROOM__ 和 __TEST__ 由 Core 替换，Step 中的 __RELOAD__ 由 Debug 拼入。Tests/Room 和 Tests/Save 依赖该 Step 内的 _r 及其阶段计数。
 
@@ -30,7 +30,7 @@ Scripts/Core 管理初始化与配置加载，Scripts/Debug 管理标题、输�
 
 ## 关键取舍
 
-PowerShell 编排构建、测试与发布，C# 处理 GML 导入和原版接入，玩法仍用 GML。每次从已校验的原版重新构建，防止多次注入。独立目录减少测试污染，但仍需检查 Steam 重定向和退出状态。历史验证见 [Phase 0](Phase0.md)。
+PowerShell 编排构建、测试与发布，C# 处理 GML 导入和原版接入，玩法仍用 GML。每次从已校验的原版重新构建，防止多次注入。独立目录减少测试污染，但仍需检查 Steam 重定向和退出状态。历史验证见 [Phase 0](History/Phase0.md)。
 
 ## Phase 2.5A · 独立 GML 脚本验证（历史）
 

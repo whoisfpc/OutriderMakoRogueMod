@@ -27,7 +27,7 @@ figure figcaption{position:absolute;bottom:5px;font-size:13px;color:#d2ebd3}
 <nav><input id="q" placeholder="搜索名称、攻击、撒蜜、脚本…" aria-label="搜索"><select id="area" aria-label="地图"><option value="">全部地图</option></select><select id="type" aria-label="类型"><option value="">全部类型</option></select><button id="reset">重置</button><button id="motion"></button><output id="total"></output></nav>
 <p id="warn"></p><main></main>
 <footer>直接摆放 / 生成点，均为房间数据，不能推算实际遭遇次数。未计额外刷怪、任务召唤和 Boss 房。脚本链接指向本地 Reference。图像保存在 LocalMedia/Bestiary，仅供本地查阅。</footer>
-<script src="../LocalMedia/Bestiary/layout.js"></script>
+<script src="../../LocalMedia/Bestiary/layout.js"></script>
 <script>
 const db=[
 {"id":"ameboushi","title":"晴雨冲锋手","type":"混合","hp":"2","desc":"巡逻后的攻击分支在晴天选冲锋（6）。雨天这一分支按 60∶40 选择射击（7）或冲锋。只适用于该次选择，不代表整场比例。","areas":["22/3","45/4","15/0","14/0","3/0","24/7","32/6"],"links":["Ameboushi_Patrol","AmeboushiAttackRush","AmeboushiAttackShot"],"art":[["ameboushi_walk3",5]]},
@@ -62,7 +62,7 @@ const el=id=>document.getElementById(id),area=el('area'),type=el('type'),q=el('q
 maps.forEach((x,i)=>area.add(new Option(x,i)));
 for(const t of new Set(db.map(d=>d.type))) type.add(new Option(t,t));
 function pic(k,i,z){
- return '<img src="../LocalMedia/Bestiary/'+k+'-'+i+'.png" alt="'+k+' #'+i+'" title="spr_'+k+' · '+i+'" onload="this.width=this.naturalWidth*'+z+'" onerror="el(\'warn\').textContent=\'缺少本地精灵图，请检查 LocalMedia/Bestiary。\'">';
+ return '<img src="../../LocalMedia/Bestiary/'+k+'-'+i+'.png" alt="'+k+' #'+i+'" title="spr_'+k+' · '+i+'" onload="this.width=this.naturalWidth*'+z+'" onerror="el(\'warn\').textContent=\'缺少本地精灵图，请检查 LocalMedia/Bestiary。\'">';
 }
 const layout=window.spriteLayout||{};
 if(!window.spriteLayout) el('warn').textContent='未找到本地帧布局，改用底部居中预览。';
@@ -88,7 +88,7 @@ function clip([k,n],limit){
   images=boxes.map(([left,top,bw,bh],i)=>frame(i,'left:'+(left-x)*z+'px;top:'+(top-y)*z+'px;width:'+bw*z+'px;height:'+bh*z+'px')).join('');
  }else images=Array.from({length:n},(_,i)=>frame(i,'inset:0;width:100%;height:100%;object-position:center bottom')).join('');
  function frame(i,css){
-  return '<img '+(i?'hidden ':'')+'style="'+css+'" src="../LocalMedia/Bestiary/'+k+'-'+i+'.png" alt="'+k+' '+i+'">';
+  return '<img '+(i?'hidden ':'')+'style="'+css+'" src="../../LocalMedia/Bestiary/'+k+'-'+i+'.png" alt="'+k+' '+i+'">';
  }
  return '<div class="clip" data-fps="'+(rates[k]||12)+'" style="width:'+w+'px;height:'+h+'px">'+images+'</div>';
 }
@@ -107,8 +107,8 @@ function card(d){
  const stats=d.areas.map((x,i)=>x==='—'?'':maps[i]+' '+x).filter(Boolean);
  const [front,actions]=preview(d);
  const frames=d.art.map(([k,n])=>'<aside><code>spr_'+k+'</code><div>'+Array.from({length:n},(_,i)=>pic(k,i,2)).join('')+'</div></aside>').join('');
- const links=d.links.map(x=>'<a href="../Reference/gml_GlobalScript_'+x+'.gml">'+x+'</a>').join('');
- return '<article id="'+d.id+'">'+front+'<section><strong>'+d.type+' · HP '+d.hp+'</strong><h2>'+d.title+'</h2><code>o_ene_'+d.id+'</code><p>'+d.desc+'</p>'+actions+'<details><summary>分布 · '+stats.length+' 张地图</summary>直接摆放 / 生成点<p>'+stats.join('<br>')+'</p></details><details><summary>精灵帧 · '+d.art.reduce((s,a)=>s+a[1],0)+' 帧</summary>'+frames+'</details><details><summary>脚本依据</summary><a href="../Reference/gml_Object_o_ene_'+d.id+'_Create_0.gml">Create · 初始化</a>'+links+'</details></section></article>';
+ const links=d.links.map(x=>'<a href="../../Reference/gml_GlobalScript_'+x+'.gml">'+x+'</a>').join('');
+ return '<article id="'+d.id+'">'+front+'<section><strong>'+d.type+' · HP '+d.hp+'</strong><h2>'+d.title+'</h2><code>o_ene_'+d.id+'</code><p>'+d.desc+'</p>'+actions+'<details><summary>分布 · '+stats.length+' 张地图</summary>直接摆放 / 生成点<p>'+stats.join('<br>')+'</p></details><details><summary>精灵帧 · '+d.art.reduce((s,a)=>s+a[1],0)+' 帧</summary>'+frames+'</details><details><summary>脚本依据</summary><a href="../../Reference/gml_Object_o_ene_'+d.id+'_Create_0.gml">Create · 初始化</a>'+links+'</details></section></article>';
 }
 let players=[];
 function player(box,out){

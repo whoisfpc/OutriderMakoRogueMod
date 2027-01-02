@@ -1,10 +1,10 @@
 # 原版流程与委托
 
-[录像索引](VideoIndex.md) · [地图](Maps.md) · [玩家通关反馈](Playthrough.md)
+[录像索引](../Notes/VideoIndex.md) · [地图](Maps.md) · [玩家通关反馈](../Notes/Playthrough.md)
 
 ## 九区订单速查
 
-以下来自本地 1.396.3.0 的[订单表](../Reference/gml_GlobalScript_master_orders.gml)、[任务表](../Reference/gml_GlobalScript_master_tasks.gml)、[物品表](../Reference/gml_GlobalScript_master_items.gml)和[中文文本](../TestGame/text_sys.csv)。数字为 order_id，数量按任务物品数组列出。各集的画面时间码见下文。
+以下来自本地 1.396.3.0 的[订单表](../../Reference/gml_GlobalScript_master_orders.gml)、[任务表](../../Reference/gml_GlobalScript_master_tasks.gml)、[物品表](../../Reference/gml_GlobalScript_master_items.gml)和[中文文本](../../TestGame/text_sys.csv)。数字为 order_id，数量按任务物品数组列出。各集的画面时间码见下文。
 
 | 分集 | 收集、往返或其他前置订单 | 决战订单与关联物品 |
 | --- | --- | --- |
@@ -42,7 +42,7 @@
 | 1 | 阿美尔 | 雀结晶、椛结晶、花梨结晶各 ×10 | 3011–3014 |
 | 2 | 户衣子 | 《古今通鉴》×1 | 3021–3024，FG01 四步均可见 |
 
-三单同属 stage_id 1。对照 [订单](../Reference/gml_GlobalScript_master_orders.gml) 的备忘录编号、[任务](../Reference/gml_GlobalScript_master_tasks.gml) 的物品与数量、[物品](../Reference/gml_GlobalScript_master_items.gml) 的名称编号和[文本](../TestGame/text_sys.csv)。第二单多次经过相同地标，尚不能区分必经折返与玩家自行探索，录像耗时不宜直接作为单局时长依据。
+三单同属 stage_id 1。对照 [订单](../../Reference/gml_GlobalScript_master_orders.gml) 的备忘录编号、[任务](../../Reference/gml_GlobalScript_master_tasks.gml) 的物品与数量、[物品](../../Reference/gml_GlobalScript_master_items.gml) 的名称编号和[文本](../../TestGame/text_sys.csv)。第二单多次经过相同地标，尚不能区分必经折返与玩家自行探索，录像耗时不宜直接作为单局时长依据。
 
 ## FG02 · 夜垂岩户
 

@@ -1,6 +1,6 @@
 # 存档隔离
 
-scr_memory_save 记录房间实例状态。scr_save_game 和 scr_load_game 使用 outridermako_save<槽位>.dat，scr_save_laps 另存周目数据。save_load_functions 处理 ini 和版本文件。QA 已实测同进程读写。[0.1.0 正式版](Release.md#测试记录) 已在夜垂岩户保存、退出并由新进程读档进房，起点为导入的测试进度。从空槽开局、死亡重开和跨区域连续传送尚未完整覆盖。
+scr_memory_save 记录房间实例状态。scr_save_game 和 scr_load_game 使用 outridermako_save<槽位>.dat，scr_save_laps 另存周目数据。save_load_functions 处理 ini 和版本文件。QA 已实测同进程读写。[0.1.0 正式版](../Workflow/Release.md#测试记录) 已在夜垂岩户保存、退出并由新进程读档进房，起点为导入的测试进度。从空槽开局、死亡重开和跨区域连续传送尚未完整覆盖。
 
 ## 数据生命周期
 

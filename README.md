@@ -1,14 +1,14 @@
 # Outrider Mako Rogue Mod
 
-[本地怪物图鉴](Docs/Bestiary.html) · [敌人分布与图片说明](Docs/Enemies.md) · [道具与机制](Docs/Items.md)
+**[项目文档目录](Docs/README.md)** · [本地怪物图鉴](Docs/Atlas/Bestiary.html) · [敌人分布与图片说明](Docs/Atlas/Enemies.md) · [道具与机制](Docs/Atlas/Items.md)
 
 **[项目路线图](Docs/Roadmap.md)** · 查看当前阶段、后续计划和已完成节点。
 
-Phase 2.8 · [游戏资料库与录像索引](Docs/VideoIndex.md) · [本地录像目录](LocalMedia/FullGame/)
+Phase 2.8 · [游戏资料库与录像索引](Docs/Notes/VideoIndex.md) · [本地录像目录](LocalMedia/FullGame/)
 
 ## 本地发布版 0.1.0
 
-推荐使用 [轻量版启动器](Docs/Release.md#launcher)。将 `OutriderMako-RogueMod-0.1.0-win-x64.zip` 完整解压到游戏目录之外，打开 RogueLauncher.exe，核对 Steam 目录，安装后点击“启动 Mod”。标题左下角显示 ROGUE MOD 0.1.0。Steam 库原条目仍启动原版。若之前用过旧版，两种 Mod 入口共用 `%LOCALAPPDATA%\OutriderMakoRogueMod`，请保留备份。
+推荐使用 [轻量版启动器](Docs/Workflow/Release.md#launcher)。将 `OutriderMako-RogueMod-0.1.0-win-x64.zip` 完整解压到游戏目录之外，打开 RogueLauncher.exe，核对 Steam 目录，安装后点击“启动 Mod”。标题左下角显示 ROGUE MOD 0.1.0。Steam 库原条目仍启动原版。若之前用过旧版，两种 Mod 入口共用 `%LOCALAPPDATA%\OutriderMakoRogueMod`，请保留备份。
 
 维护者执行 `./Release/Package.ps1` 生成 Windows x64 玩家 ZIP。仅取本次输出的 win-x64.zip，勿打包本机游戏目录或测试副本。版本及校验清单见 [Release.json](Release/Release.json)。
 
@@ -16,7 +16,7 @@ Phase 2.8 · [游戏资料库与录像索引](Docs/VideoIndex.md) · [本地录�
 
 结束本轮开发时，在本项目的 Codex 聊天中发送 **阶段交接** 或 `$mako-handoff`。也可附上下一会话的重点，例如“阶段交接，下次先讨论固定地图的怪物配置”。[交接流程](.agents/skills/mako-handoff/SKILL.md) 会更新项目记录、保留聊天并给出下一会话提示词。
 
-[游戏术语与脚本索引](Docs/Glossary.md) · [通关反馈与改造方向](Docs/Playthrough.md) · [画面取证索引](Docs/VisualChecks.md)
+[游戏术语与脚本索引](Docs/Glossary.md) · [通关反馈与改造方向](Docs/Notes/Playthrough.md) · [画面取证索引](Docs/Notes/VisualChecks.md)
 
 ## Phase 2.7 · 开发版教学
 
@@ -26,9 +26,9 @@ Phase 2.8 · [游戏资料库与录像索引](Docs/VideoIndex.md) · [本地录�
 
 用 `.\Run.ps1 -Room rm_iwato01` 启动，找一只可附着的普通怪物。默认 Xbox 手柄按 A 起跳，**空中锁定怪物后点按 Y**，等真子自动飞扑并完成撒蜜，再按 X 攻击。建议松开方向摇杆再按 X，避免原版转向下个目标。Y 对应交互键，改键后跟随游戏绑定。
 
-原版 A → A 后可继续停留，空中 X 攻击也保留。桩子等场景目标请用手动路线。详见 [角色操作](Docs/PlayerSystem.md)。
+原版 A → A 后可继续停留，空中 X 攻击也保留。桩子等场景目标请用手动路线。详见 [角色操作](Docs/Systems/PlayerSystem.md)。
 
-[项目架构](Docs/Architecture.md) · [设计思路与决策](Docs/Design.md) · [开发与验收标准](Docs/Development.md) · [原版代码入口](Docs/GameArchitecture.md) · [协作约定](AGENTS.md)
+[项目架构](Docs/Architecture.md) · [设计思路与决策](Docs/Design.md) · [开发与验收标准](Docs/Workflow/Development.md) · [原版代码入口](Docs/Systems/GameArchitecture.md) · [协作约定](AGENTS.md)
 
 开发需要 .NET 10 SDK（本机 10.0.405）。修改 C# 后请使用新的 PowerShell 进程。使用本机 PowerShell 7.7、Steam 客户端和 ThirdPartyTools 下的 UndertaleModTool 0.9.2.0。先关闭原版和测试版游戏，在项目根目录执行命令。
 
@@ -60,7 +60,7 @@ Run.ps1 等待游戏退出，并比较 Steam 原版 data.win 与原版存档目�
 
 ### 操作
 
-[战斗监视器验收指南](Docs/Monitor.md) · 新增功能默认关闭，使用键盘控制监视器，手柄按原设置游玩。
+[战斗监视器验收指南](Docs/Workflow/Monitor.md) · 新增功能默认关闭，使用键盘控制监视器，手柄按原设置游玩。
 
 | 快捷键 | 行为 |
 | --- | --- |
@@ -97,12 +97,12 @@ F2、F3、F6 仅在可操作且未暂停、未切换场景时生效。配置文�
 
 标题测试向菜单传入确认输入，检查存档选择对象。房间测试默认进入 rm_rekishi03，执行面板绘制、免伤、HP 与 POW 恢复、QA 配置热读取和越界值回退、重进房间、保存与读取。读取前会改变内存里的重生坐标，确认读取后坐标还原。测试完成后回到标题再退出。未覆盖真实键盘输入、完整剧情流程或跨进程续玩。
 
-战斗场景直接退出时曾在 Script_Free 附近间歇出现 0xC0000005。战斗 QA 改用 game_restart() 返回标题后退出。菜单 QA 也曾在写出回执后退出异常，原样重跑通过。手动游戏建议先返回标题再退出。脚本会如实报告非零退出码。正式版跨进程读档的实测记录见 [Release](Docs/Release.md#测试记录)。
+战斗场景直接退出时曾在 Script_Free 附近间歇出现 0xC0000005。战斗 QA 改用 game_restart() 返回标题后退出。菜单 QA 也曾在写出回执后退出异常，原样重跑通过。手动游戏建议先返回标题再退出。脚本会如实报告非零退出码。正式版跨进程读档的实测记录见 [Release](Docs/Workflow/Release.md#测试记录)。
 
 ### 共享运行器实验
 
-关闭游戏后执行 `pwsh -File ./Tests/Regression.ps1 -SharedRunner`，额外验证项目副本能否用原版程序和资源加载另一个 .win。仅使用 QA 槽 1，不更新玩家安装包或 Steam 安装。见 [Phase 2.6A 结果](Docs/Release.md)。
+关闭游戏后执行 `pwsh -File ./Tests/Regression.ps1 -SharedRunner`，额外验证项目副本能否用原版程序和资源加载另一个 .win。仅使用 QA 槽 1，不更新玩家安装包或 Steam 安装。见 [Phase 2.6A 结果](Docs/Workflow/Release.md)。
 
 ### 维护者差分实验
 
-`pwsh -File ./Release/Package.ps1 -Delta` 只生成并回读验证差分补丁。省略参数可生成 Windows x64 自包含图形启动器，内置 OMD1 补丁。真实安装及离线沙盒验证见 2.6D，尚未公开发布。详见 [发布验证](Docs/Release.md)。
+`pwsh -File ./Release/Package.ps1 -Delta` 只生成并回读验证差分补丁。省略参数可生成 Windows x64 自包含图形启动器，内置 OMD1 补丁。真实安装及离线沙盒验证见 2.6D，尚未公开发布。详见 [发布验证](Docs/Workflow/Release.md)。

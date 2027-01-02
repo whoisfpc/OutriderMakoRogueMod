@@ -1,6 +1,6 @@
 # 地图与通行条件
 
-[录像索引](VideoIndex.md) · [委托时间线](Walkthrough.md) · [房间初始化](RoomSystem.md)
+[录像索引](../Notes/VideoIndex.md) · [委托时间线](Walkthrough.md) · [房间初始化](../Systems/RoomSystem.md)
 
 ## FG01 · 历史之丘通行记录
 

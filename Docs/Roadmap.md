@@ -1,6 +1,6 @@
 # Outrider Mako Rogue Mod 项目路线图
 
-**Phase 3 已暂定[阶段地图池](Design.md#phase-3-单局结构)，孤狼细道暂缓。[怪物图鉴](Bestiary.html)已支持动作预览，下一步对照第一阶段实战讨论重复遭遇。[道具与机制](Items.md)已初步盘点。**
+**Phase 3 已暂定[阶段地图池](Design.md#phase-3-单局结构)，孤狼细道暂缓。[怪物图鉴](Atlas/Bestiary.html)已支持动作预览，下一步对照第一阶段实战讨论重复遭遇。[道具与机制](Atlas/Items.md)已初步盘点。**
 
 ## 当前与后续
 
@@ -33,4 +33,4 @@ Phase 4 起均为提案，顺序可调整。后期特殊战斗与移动机制暂
 | Phase 2.7 | 支持直达教学房和测试房，区分两种撒蜜任务并补齐缺蜜提示。 |
 | Phase 2.8 | 按分集整理九区主线和决战，核对 22 份订单并记录证据缺口。 |
 
-[开发交接与验证记录](Progress.md) · [玩法设计与决策](Design.md) · [返回首页](../README.md)
+[文档目录](README.md) · [当前进度](Progress.md) · [历史交接与验证记录](History/Phase1-2.md) · [玩法设计与决策](Design.md) · [返回首页](../README.md)

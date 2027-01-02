@@ -1,6 +1,6 @@
 # 天惠获取与效果
 
-[录像索引](VideoIndex.md) · [术语与库存脚本](Glossary.md) · [专项取证 V01](VisualChecks.md)
+[录像索引](../Notes/VideoIndex.md) · [术语与库存脚本](../Glossary.md) · [专项取证 V01](../Notes/VisualChecks.md)
 
 ## FG01 · 两次配送选牌
 

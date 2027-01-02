@@ -29,20 +29,20 @@
 | 赤蜜防水、防水牌 | 文本 12548，物品 101 | [技能函数](../Reference/gml_GlobalScript_skill_functions.gml) 搜 `skill_anti_rain_applied_rain_detection`。需区分持有与装备 |
 | 赤蜜病 | 文本 12560，物品 105 | 同文件搜 `skill_syrup_holic_apply_drop_chance` 和 `skill_syrup_holic_apply_enemy_ap`，同时检查掉落与代价 |
 | 商店涨价、库存 | `zaiko`、`added_value` | [商店管理器](../Reference/gml_Object_o_sys_shop_zaiko_mgr_Create_0.gml) 搜 `increase_added_value`。存读档搜 `shop_added_value`，加价值不等于最终售价 |
-| 道祖神、存档点 | 文本 116、27009 | [存档与重启](SaveSystem.md)，搜 `Dousojin`、`scr_save_game`。保存、读档复活、回血分开调查 |
+| 道祖神、存档点 | 文本 116、27009 | [存档与重启](Systems/SaveSystem.md)，搜 `Dousojin`、`scr_save_game`。保存、读档复活、回血分开调查 |
 | 箱子、掉落宝箱 | `o_itembox`、`o_hoko_itembox` | [箱子受击](../Reference/gml_GlobalScript_box_takedamage.gml) 和 [普通箱初始化](../Reference/gml_Object_o_itembox_Create_0.gml)。先确认具体对象，开箱条件待实测 |
 
 ## 维护
 
-新条目记录正式名、玩家别称、文本与代码编号的类别、稳定搜索词、调用入口和证据范围。版本变更时按文本和调用关系重核。若存在同名或动作歧义，附上[画面取证索引](VisualChecks.md)中的编号。不要仅凭 UnknownEnum.Value_101 判断防水，其他枚举也可能使用 101。
+新条目记录正式名、玩家别称、文本与代码编号的类别、稳定搜索词、调用入口和证据范围。版本变更时按文本和调用关系重核。若存在同名或动作歧义，附上[画面取证索引](Notes/VisualChecks.md)中的编号。不要仅凭 UnknownEnum.Value_101 判断防水，其他枚举也可能使用 101。
 
 ## Xbox 手柄与状态对照
 
-项目对话中的 A、B、X、Y 默认指 Xbox 面键。原版 [o_input Create](../Reference/gml_Object_o_input_Create_0.gml) 默认依次绑定跳跃／飞扑、副攻击、主攻击、交互／撒蜜。个性化配置见 [Option_Gamepad](../Reference/gml_GlobalScript_Option_Gamepad.gml)。[F8](Monitor.md) 显示实际面键，F7 显示生效的角色动作。
+项目对话中的 A、B、X、Y 默认指 Xbox 面键。原版 [o_input Create](../Reference/gml_Object_o_input_Create_0.gml) 默认依次绑定跳跃／飞扑、副攻击、主攻击、交互／撒蜜。个性化配置见 [Option_Gamepad](../Reference/gml_GlobalScript_Option_Gamepad.gml)。[F8](Workflow/Monitor.md) 显示实际面键，F7 显示生效的角色动作。
 
 ## 历史之丘委托与奖励
 
-见 [FG01 流程](Walkthrough.md) 和[天惠画面](Blessings.md)。按[任务表](../Reference/gml_GlobalScript_master_tasks.gml)查物品编号，再由物品表查名称文本。
+见 [FG01 流程](Atlas/Walkthrough.md) 和[天惠画面](Atlas/Blessings.md)。按[任务表](../Reference/gml_GlobalScript_master_tasks.gml)查物品编号，再由物品表查名称文本。
 
 | 名称 | 物品编号 | 名称文本号 | 说明 |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@
 
 ## 实习室
 
-实习室 4「赤蜜的基础」（文本 13304）对应 rm_tuto04，说明文本为 13140。原版“撒赤蜜”（13240）在开发版显示为“手动撒赤蜜”（pouring.checkmark），另加“飞扑撒蜜”（rogueQuickDone）。“天诛攻击”（13241）仍独立判定。rm_tuto00 为实习室入口。详见[飞扑撒蜜教学](PlayerSystem.md)。
+实习室 4「赤蜜的基础」（文本 13304）对应 rm_tuto04，说明文本为 13140。原版“撒赤蜜”（13240）在开发版显示为“手动撒赤蜜”（pouring.checkmark），另加“飞扑撒蜜”（rogueQuickDone）。“天诛攻击”（13241）仍独立判定。rm_tuto00 为实习室入口。详见[飞扑撒蜜教学](Systems/PlayerSystem.md)。
 
 ## FG02 · 夜垂岩户
 

@@ -4,7 +4,7 @@ o_input Step 调用 detect_control_device 和 receive_input_method。o_player Cr
 
 ## 附着后的选择
 
-玩家确认，普通飞扑到怪物头顶后可以先停留，再选择飞扑离开、直接攻击或撒赤蜜。对应 [Cling](../Reference/gml_GlobalScript_Cling.gml) 状态 80。参见 [V03-001](VisualChecks.md)。
+玩家确认，普通飞扑到怪物头顶后可以先停留，再选择飞扑离开、直接攻击或撒赤蜜。对应 [Cling](../../Reference/gml_GlobalScript_Cling.gml) 状态 80。参见 [V03-001](../Notes/VisualChecks.md)。
 
 若实现 C3 快捷撒蜜，建议只在玩家明确输入快捷指令时自动撒蜜。回归时用普通飞扑附着，先不输入，确认不会自动扣蜜，再分别验证上述三条路径。测量撒蜜前摇时单独记录 Y 输入、状态 112 开始和扣蜜的帧号。
 
@@ -12,19 +12,19 @@ o_input Step 调用 detect_control_device 和 receive_input_method。o_player Cr
 
 - F2 通过 Condition 和 Tmp_TD_Muteki_Time 的判定维持免伤。关闭时要重新计算原动作及受击无敌状态。
 - F3 走 hp.all_recover 和 pow.add，以保留 HUD 和能力充满事件。
-- Dash 的 fly_spd 在 dash_data.dir 赋值之前乘以 global.rogue.dash。修改倍率要一起检查箭头预留攻击、落点、碰撞和高度插值。测试数据见 [开发标准](Development.md)。
+- Dash 的 fly_spd 在 dash_data.dir 赋值之前乘以 global.rogue.dash。修改倍率要一起检查箭头预留攻击、落点、碰撞和高度插值。测试数据见 [开发标准](../Workflow/Development.md)。
 
 ## Phase 1.6 实测
 
-[监视器与 Xbox 验收](Monitor.md) 区分了目标的 is_pourable 和玩家可发动撒蜜的窗口。窗口依据 Cling.onStep 的条件在玩家更新结束时估算，瞬间转换和提前缓存的输入需结合 STATE 事件判断。
+[监视器与 Xbox 验收](../Workflow/Monitor.md) 区分了目标的 is_pourable 和玩家可发动撒蜜的窗口。窗口依据 Cling.onStep 的条件在玩家更新结束时估算，瞬间转换和提前缓存的输入需结合 STATE 事件判断。
 
 本轮 rm_iwato01 的模拟输入锁定 o_ene_kulala，第 32 帧进入 Cling，第 38 帧观察到 OPEN，第 42 帧收到模拟 Y 并进入 AttackPourSyrup，第 52 帧回到 Cling，赤蜜从 10 变为 9。时间来自 QA 的逻辑计数，冲刺倍率为 1.25，不能直接套用到 V03 或推算真实手柄延迟。
 
 ## Phase 2 · C3 快捷撒蜜
 
-- [空中输入](../Scripts/Player/QuickDash.gml) 在原版 Jump.jumping 的普通飞扑和主攻击分支之后读取交互计数（0 或 1）。仅对当前可飞扑、可撒蜜的 p_enemy 子类生效，排除标记为 Boss 的目标及原版受限武器。按键不提前预约未来的锁定。
-- [附着](../Scripts/Player/Arrival.gml) 每次进入 Cling 都重新初始化意图。只有从状态 74 直接到达同一实例时才消费 DashData 上的一次性标记。其他来源或受击后重进 Cling 均不会继承。
-- [自动撒蜜](../Scripts/Player/QuickPour.gml) 等待原版 _can_pour 条件，再检查目标、库存与武器，调用状态 112。库存只由原版 AttackPourSyrup 扣减。跳走仍可取消等待。X 沿用原版，瞄准其他目标时可能转为另一次飞扑。
+- [空中输入](../../Scripts/Player/QuickDash.gml) 在原版 Jump.jumping 的普通飞扑和主攻击分支之后读取交互计数（0 或 1）。仅对当前可飞扑、可撒蜜的 p_enemy 子类生效，排除标记为 Boss 的目标及原版受限武器。按键不提前预约未来的锁定。
+- [附着](../../Scripts/Player/Arrival.gml) 每次进入 Cling 都重新初始化意图。只有从状态 74 直接到达同一实例时才消费 DashData 上的一次性标记。其他来源或受击后重进 Cling 均不会继承。
+- [自动撒蜜](../../Scripts/Player/QuickPour.gml) 等待原版 _can_pour 条件，再检查目标、库存与武器，调用状态 112。库存只由原版 AttackPourSyrup 扣减。跳走仍可取消等待。X 沿用原版，瞄准其他目标时可能转为另一次飞扑。
 - 手动验收时建议 F7、F8、F9 对照 A → A 停留、A → X 和 A → Y → X。额外检查空库存、飞扑途中目标死亡、受击、转向及场景桩。暂未改变天气、掉率或 Boss 机制。
 
 ## Phase 2.7 · 飞扑撒蜜教学（开发版）
