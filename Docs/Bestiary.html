@@ -7,15 +7,27 @@
 header{border-top:5px solid #235747;padding-top:16px}h1{font: bold clamp(32px,5vw,57px) Georgia,serif;margin:12px 0}h2{font-size:21px;margin:0}small,code{font:13px/1.6 Consolas,monospace;letter-spacing:.04em}small{color:#97502a}p{margin:10px 0}a{color:#246552;overflow-wrap:anywhere}nav{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:24px 0 16px}
 select,input,button{font:inherit;border:1px solid #b2bfb4;background:#fffefa;color:inherit;padding:7px 11px;border-radius:6px}input{flex:1;min-width:150px}button,summary{cursor:pointer}button{background:#235747;color:white}main{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));align-items:start}
 article{border:1px solid #d5d8ca;background:#fffefa;border-radius:12px;overflow:hidden}section{padding:17px}figure{margin:0;background-color:#173e36;background-image:radial-gradient(#31564e 1px,transparent 1px);background-size:14px 14px;display:flex;align-items:center;justify-content:space-around;min-height:148px;gap:8px;padding:16px;position:relative}img{image-rendering:pixelated;object-fit:contain;max-width:100%}figure img{max-width:32%;max-height:112px;min-width:0}figure img:only-child{max-width:85%}strong{color:#a34c21;font-size:14px;float:right}article p{font-size:15px}summary{padding:10px 0;color:#246552;border-top:1px solid #e5e4d9}details{font-size:14px}details a{display:block}aside{background:#22483f;padding:10px;color:white;border-radius:6px;margin:6px 0}aside div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}aside img{max-height:96px}footer{margin:32px 0;border-top:1px solid #acb8ac;padding-top:15px}#warn{color:#a3311e}
+figure{height:178px;padding:8px 10px 30px}
+figure figcaption{position:absolute;bottom:5px;font-size:13px;color:#d2ebd3}
+.clip{position:relative;flex:none}
+.clip img,.clip img:only-child{position:absolute;max-width:none;max-height:none}
+.controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 0}
+.controls>*{font-size:14px;padding:4px 8px}
+.controls select{max-width:100%}
+.controls output{margin-left:auto;font-variant-numeric:tabular-nums}
+.controls button:disabled{opacity:.5;cursor:default}
+.motion figure{border-radius:7px}
+.motion p{font-size:13px;color:#505c54}
 </style>
 <header><small>OUTRIDER MAKO　 /　FIELD GUIDE　　 1.396.3.0</small>
 <h1>真宵野外图鉴</h1>
 七张候选地图 · 26 个敌人与机关对象 · <a href="Enemies.md">分布与统计口径</a>
-<p>中文名为辨认用暂称。生命取初始化值，括号中伤害为脚本参数，实际扣血与命中次数待实测。图片为原版静态帧，部分动作共用素材或分层绘制。</p>
+<p>中文名为辨认用暂称。生命取初始化值，括号中伤害为脚本参数，实际扣血与命中次数待实测。展开「动作预览」切换招式、慢放或逐帧查看。原版精灵按固定预览速度循环，未模拟实战变速、位移和判定时机。</p>
 </header>
-<nav><input id="q" placeholder="搜索名称、攻击、撒蜜、脚本…" aria-label="搜索"><select id="area" aria-label="地图"><option value="">全部地图</option></select><select id="type" aria-label="类型"><option value="">全部类型</option></select><button id="reset">重置</button><output id="total"></output></nav>
+<nav><input id="q" placeholder="搜索名称、攻击、撒蜜、脚本…" aria-label="搜索"><select id="area" aria-label="地图"><option value="">全部地图</option></select><select id="type" aria-label="类型"><option value="">全部类型</option></select><button id="reset">重置</button><button id="motion"></button><output id="total"></output></nav>
 <p id="warn"></p><main></main>
 <footer>直接摆放 / 生成点，均为房间数据，不能推算实际遭遇次数。未计额外刷怪、任务召唤和 Boss 房。脚本链接指向本地 Reference。图像保存在 LocalMedia/Bestiary，仅供本地查阅。</footer>
+<script src="../LocalMedia/Bestiary/layout.js"></script>
 <script>
 const db=[
 {"id":"ameboushi","title":"晴雨冲锋手","type":"混合","hp":"2","desc":"巡逻后的攻击分支在晴天选冲锋（6）。雨天这一分支按 60∶40 选择射击（7）或冲锋。只适用于该次选择，不代表整场比例。","areas":["22/3","45/4","15/0","14/0","3/0","24/7","32/6"],"links":["Ameboushi_Patrol","AmeboushiAttackRush","AmeboushiAttackShot"],"art":[["ameboushi_walk3",5]]},
@@ -52,17 +64,122 @@ for(const t of new Set(db.map(d=>d.type))) type.add(new Option(t,t));
 function pic(k,i,z){
  return '<img src="../LocalMedia/Bestiary/'+k+'-'+i+'.png" alt="'+k+' #'+i+'" title="spr_'+k+' · '+i+'" onload="this.width=this.naturalWidth*'+z+'" onerror="el(\'warn\').textContent=\'缺少本地精灵图，请检查 LocalMedia/Bestiary。\'">';
 }
+const layout=window.spriteLayout||{};
+if(!window.spriteLayout) el('warn').textContent='未找到本地帧布局，改用底部居中预览。';
+const motion=el('motion');
+let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const labels={walk:'移动',attack:'攻击',idle:'待机',jump:'跳跃',fly:'飞行',roll:'翻滚',show:'现身',rest:'休息',chase:'追击',sword:'投剑部件',oke:'拟态',ponge:'本体',toge:'尖刺',openeye:'头部',body:'身体',upper:'跃出水面',under:'水下',lv:'弹体'};
+function label(k){
+ if(k==='gyugyu_arm_idle') return '手臂待机';
+ if(k==='pongyo_upper_water')return '跃出水面';
+ if(k==='pongyo_under_water')return '水下';
+ if(k==='okemori_attack')return '激光起手';
+ return labels[k.split('_').at(-1).replace(/\d+$/,'')]||k;
+}
+const rates={ameda_idle:9,ameda_show:9,ameda_attack:7.2,bofuri_attack:9,chigumo_fly:6,hou_attack3:9,kulala_walk3:15,morizaru_roll3:15,zato_walk3:15,kageusu_walk3:6};
+function clip([k,n],limit){
+ const boxes=layout[k];
+ let w=limit,h=112,images='';
+ if(boxes){
+  const x=Math.min(...boxes.map(b=>b[0])),y=Math.min(...boxes.map(b=>b[1]));
+  const width=Math.max(...boxes.map(b=>b[0]+b[2]))-x,height=Math.max(...boxes.map(b=>b[1]+b[3]))-y;
+  const z=Math.min(4,Math.floor(limit/width),Math.floor(128/height))||Math.min(limit/width,128/height);
+  w=width*z; h=height*z;
+  images=boxes.map(([left,top,bw,bh],i)=>frame(i,'left:'+(left-x)*z+'px;top:'+(top-y)*z+'px;width:'+bw*z+'px;height:'+bh*z+'px')).join('');
+ }else images=Array.from({length:n},(_,i)=>frame(i,'inset:0;width:100%;height:100%;object-position:center bottom')).join('');
+ function frame(i,css){
+  return '<img '+(i?'hidden ':'')+'style="'+css+'" src="../LocalMedia/Bestiary/'+k+'-'+i+'.png" alt="'+k+' '+i+'">';
+ }
+ return '<div class="clip" data-fps="'+(rates[k]||12)+'" style="width:'+w+'px;height:'+h+'px">'+images+'</div>';
+}
+function preview(d){
+ const parts=['gyugyu','ponge'].includes(d.id);
+ const front=parts?d.art:[d.art[0]];
+ const caption=parts?'分层部件':label(front[0][0])+(front[0][1]===1?' · 单帧':'');
+ const hero='<figure>'+front.map(a=>clip(a,parts?74:222)).join('')+'<figcaption>'+caption+'</figcaption></figure>';
+ const attack=d.art.findIndex(([k])=>k.includes('_attack'));
+ const selected=attack<0?0:attack;
+ const opts=d.art.map(([k,n],i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+label(k)+' · '+n+' 帧</option>').join('');
+ const tip=attack>=0?'':d.id==='pongyo'?'跃出水面为跳跃攻击使用的精灵。':'当前收录的素材没有独立攻击序列，具体攻击见下方脚本。';
+ return [hero,'<details class="motion"><summary>动作预览 · '+label(d.art[selected][0])+'</summary><div class="controls"><select aria-label="动作">'+opts+'</select><select aria-label="预览速度"><option value="1">常速</option><option value="0.5">半速</option><option value="0.25">¼ 速</option></select></div><figure></figure><div class="controls"><button>上一帧</button><button>暂停</button><button>下一帧</button><output></output></div><p>'+tip+'</p></details>'];
+}
 function card(d){
  const stats=d.areas.map((x,i)=>x==='—'?'':maps[i]+' '+x).filter(Boolean);
- const front=d.art.map(([k,n],i)=>pic(k,i===0?0:Math.floor(n/2),4)).join('');
+ const [front,actions]=preview(d);
  const frames=d.art.map(([k,n])=>'<aside><code>spr_'+k+'</code><div>'+Array.from({length:n},(_,i)=>pic(k,i,2)).join('')+'</div></aside>').join('');
  const links=d.links.map(x=>'<a href="../Reference/gml_GlobalScript_'+x+'.gml">'+x+'</a>').join('');
- return '<article id="'+d.id+'"><figure>'+front+'</figure><section><strong>'+d.type+' · HP '+d.hp+'</strong><h2>'+d.title+'</h2><code>o_ene_'+d.id+'</code><p>'+d.desc+'</p><details><summary>分布 · '+stats.length+' 张地图</summary>直接摆放 / 生成点<p>'+stats.join('<br>')+'</p></details><details><summary>精灵帧 · '+d.art.reduce((s,a)=>s+a[1],0)+' 帧</summary>'+frames+'</details><details><summary>脚本依据</summary><a href="../Reference/gml_Object_o_ene_'+d.id+'_Create_0.gml">Create · 初始化</a>'+links+'</details></section></article>';
+ return '<article id="'+d.id+'">'+front+'<section><strong>'+d.type+' · HP '+d.hp+'</strong><h2>'+d.title+'</h2><code>o_ene_'+d.id+'</code><p>'+d.desc+'</p>'+actions+'<details><summary>分布 · '+stats.length+' 张地图</summary>直接摆放 / 生成点<p>'+stats.join('<br>')+'</p></details><details><summary>精灵帧 · '+d.art.reduce((s,a)=>s+a[1],0)+' 帧</summary>'+frames+'</details><details><summary>脚本依据</summary><a href="../Reference/gml_Object_o_ene_'+d.id+'_Create_0.gml">Create · 初始化</a>'+links+'</details></section></article>';
 }
+let players=[];
+function player(box,out){
+ const frames=box.children, n=frames.length;
+ let index=0,elapsed=0;
+ function show(i){
+  frames[index].hidden=true;
+  index=(i+n)%n;
+  frames[index].hidden=false;
+  if(out)out.textContent=(index+1)+' / '+n;
+ }
+ show(0);
+ return {paused:false,speed:1,step(delta){elapsed=0;show(index+delta)},tick(dt){
+  if(this.paused||n<2)return;
+  elapsed+=dt*this.speed*Number(box.dataset.fps)/1000;
+  if(elapsed>=1){show(index+Math.floor(elapsed));elapsed%=1}
+ }};
+}
+function bind(article,d){
+ const panel=article.querySelector('.motion'),stage=panel.querySelector('figure');
+ const [action,speed]=panel.querySelectorAll('select');
+ const [prev,toggle,next]=panel.querySelectorAll('button');
+ const out=panel.querySelector('output');
+ const covers=Array.from(article.querySelectorAll('.clip'),b=>player(b));
+ let current;
+ function sync(){
+  toggle.textContent=current.paused||stopped?'播放':'暂停';
+ }
+ function change(){
+  const a=d.art[+action.value];
+  stage.innerHTML=clip(a,218)+'<figcaption>spr_'+a[0]+'</figcaption>';
+  current=player(stage.firstElementChild,out);
+  current.speed=+speed.value;
+  prev.disabled=toggle.disabled=next.disabled=a[1]===1;
+  panel.querySelector('summary').textContent='动作预览 · '+label(a[0]);
+  sync();
+ }
+ panel.ontoggle=()=>{if(panel.open&&!current)change()};
+ action.onchange=change;
+ speed.onchange=()=>current.speed=+speed.value;
+ prev.onclick=next.onclick=e=>{current.paused=true;current.step(e.currentTarget===prev?-1:1);sync()};
+ toggle.onclick=()=>{
+  current.paused=stopped?false:!current.paused;
+  if(stopped)setStop(false);
+  sync();
+ };
+ players.push({tick(dt){
+  if(panel.open&&current)current.tick(dt);
+  else covers.forEach(c=>c.tick(dt));
+ },sync(){if(current)sync()}});
+}
+function setStop(value){
+ stopped=value;
+ motion.textContent=stopped?'播放全部':'暂停全部';
+ for(const p of players)p.sync();
+}
+motion.onclick=()=>setStop(!stopped);
+setStop(stopped);
+let last=0;
+function loop(now){
+ const dt=Math.min(100,now-last);last=now;
+ if(!stopped)for(const p of players)p.tick(dt);
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
 function draw(){
  const rows=db.filter(d=>(!type.value||type.value===d.type)&&(!area.value||d.areas[+area.value]!=='—')&&('o_ene_'+d.id+' '+JSON.stringify(d)).toLowerCase().includes(q.value.trim().toLowerCase()));
  el('total').textContent=rows.length+' / '+db.length;
  document.querySelector('main').innerHTML=rows.map(card).join('')||'没有匹配条目，请调整筛选条件。';
+ players=[];
+ document.querySelectorAll('article').forEach((a,i)=>bind(a,rows[i]));
 }
 q.oninput=area.onchange=type.onchange=draw;
 el('reset').onclick=()=>{q.value=area.value=type.value='';draw()};

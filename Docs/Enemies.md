@@ -2,7 +2,9 @@
 
 **[打开本地怪物图鉴](Bestiary.html)** · [精灵总览](../LocalMedia/Bestiary/Overview.png)
 
-浏览器直接打开 Docs/Bestiary.html，可按地图、类型、内部名称和行为筛选。首批覆盖下表 26 个对象，包含共用素材的变体和机关。中文标题为图鉴暂称。生命与伤害来自初始化和攻击脚本，未逐个实测。图片取自本地校验过的原版，使用已有 UndertaleModLib 读取精灵纹理，按 SourceX、SourceY、SourceWidth、SourceHeight 提取各帧的有效矩形。未还原原点、层叠、缩放或特效。
+浏览器直接打开 Docs/Bestiary.html，可按地图、类型、内部名称和行为筛选。卡面循环播放首组精灵，展开「动作预览」优先显示攻击序列，可切换动作、慢放、暂停、逐帧查看。开启系统减少动态效果时默认暂停。26 个对象中 24 个有多帧素材，15 个有独立的多帧 attack 序列。单帧和拆分部件按素材展示。
+
+中文标题为图鉴暂称。生命与伤害来自初始化和攻击脚本，未逐个实测。使用已有 UndertaleModLib 读取校验过的原版精灵，按 SourceX、SourceY、SourceWidth、SourceHeight 提取各帧。LocalMedia/Bestiary/layout.js 中的 window.spriteLayout 按精灵名保存每帧的 [TargetX, TargetY, TargetWidth, TargetHeight]，用于同序列对齐，缺失时改为底部居中。默认每秒 12 帧，部分序列按脚本速度折算。预览未还原变速、停帧、位移、部件合成或特效，不能用来量测攻击窗口。
 
 页面与分析纳入 Git。LocalMedia/Bestiary 中的 235 帧及总览图、Reference 中的脚本仅保留在本地。换机后需重新提取，图片文件名为去掉 spr_ 前缀的精灵名加短横线、从零开始的帧序号和 .png。页面中 art 列出所选精灵名和帧数。V03 继续存放赤蜜操作录像。
 

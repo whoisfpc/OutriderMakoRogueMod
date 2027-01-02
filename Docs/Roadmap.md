@@ -1,6 +1,6 @@
 # Outrider Mako Rogue Mod 项目路线图
 
-**Phase 3 已暂定[阶段地图池](Design.md#phase-3-单局结构)，孤狼细道暂缓。[怪物图鉴](Bestiary.html)首版已整理，下一步对照第一阶段实战讨论重复遭遇。[道具与机制](Items.md)已初步盘点。**
+**Phase 3 已暂定[阶段地图池](Design.md#phase-3-单局结构)，孤狼细道暂缓。[怪物图鉴](Bestiary.html)已支持动作预览，下一步对照第一阶段实战讨论重复遭遇。[道具与机制](Items.md)已初步盘点。**
 
 ## 当前与后续
 
