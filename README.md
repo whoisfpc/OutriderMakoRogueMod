@@ -1,5 +1,7 @@
 # Outrider Mako Rogue Mod
 
+[本地怪物图鉴](Docs/Bestiary.html) · [敌人分布与图片说明](Docs/Enemies.md) · [道具与机制](Docs/Items.md)
+
 **[项目路线图](Docs/Roadmap.md)** · 查看当前阶段、后续计划和已完成节点。
 
 Phase 2.8 · [游戏资料库与录像索引](Docs/VideoIndex.md) · [本地录像目录](LocalMedia/FullGame/)

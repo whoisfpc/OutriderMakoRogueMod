@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>真宵野外图鉴 · 先驱者真子</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1450px;background:#f5f2e9;color:#203932;font:16px/1.65 "Microsoft YaHei",sans-serif}
+header{border-top:5px solid #235747;padding-top:16px}h1{font: bold clamp(32px,5vw,57px) Georgia,serif;margin:12px 0}h2{font-size:21px;margin:0}small,code{font:13px/1.6 Consolas,monospace;letter-spacing:.04em}small{color:#97502a}p{margin:10px 0}a{color:#246552;overflow-wrap:anywhere}nav{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:24px 0 16px}
+select,input,button{font:inherit;border:1px solid #b2bfb4;background:#fffefa;color:inherit;padding:7px 11px;border-radius:6px}input{flex:1;min-width:150px}button,summary{cursor:pointer}button{background:#235747;color:white}main{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));align-items:start}
+article{border:1px solid #d5d8ca;background:#fffefa;border-radius:12px;overflow:hidden}section{padding:17px}figure{margin:0;background-color:#173e36;background-image:radial-gradient(#31564e 1px,transparent 1px);background-size:14px 14px;display:flex;align-items:center;justify-content:space-around;min-height:148px;gap:8px;padding:16px;position:relative}img{image-rendering:pixelated;object-fit:contain;max-width:100%}figure img{max-width:32%;max-height:112px;min-width:0}figure img:only-child{max-width:85%}strong{color:#a34c21;font-size:14px;float:right}article p{font-size:15px}summary{padding:10px 0;color:#246552;border-top:1px solid #e5e4d9}details{font-size:14px}details a{display:block}aside{background:#22483f;padding:10px;color:white;border-radius:6px;margin:6px 0}aside div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}aside img{max-height:96px}footer{margin:32px 0;border-top:1px solid #acb8ac;padding-top:15px}#warn{color:#a3311e}
+</style>
+<header><small>OUTRIDER MAKO　 /　FIELD GUIDE　　 1.396.3.0</small>
+<h1>真宵野外图鉴</h1>
+七张候选地图 · 26 个敌人与机关对象 · <a href="Enemies.md">分布与统计口径</a>
+<p>中文名为辨认用暂称。生命取初始化值，括号中伤害为脚本参数，实际扣血与命中次数待实测。图片为原版静态帧，部分动作共用素材或分层绘制。</p>
+</header>
+<nav><input id="q" placeholder="搜索名称、攻击、撒蜜、脚本…" aria-label="搜索"><select id="area" aria-label="地图"><option value="">全部地图</option></select><select id="type" aria-label="类型"><option value="">全部类型</option></select><button id="reset">重置</button><output id="total"></output></nav>
+<p id="warn"></p><main></main>
+<footer>直接摆放 / 生成点，均为房间数据，不能推算实际遭遇次数。未计额外刷怪、任务召唤和 Boss 房。脚本链接指向本地 Reference。图像保存在 LocalMedia/Bestiary，仅供本地查阅。</footer>
+<script>
+const db=[
+{"id":"ameboushi","title":"晴雨冲锋手","type":"混合","hp":"2","desc":"巡逻后的攻击分支在晴天选冲锋（6）。雨天这一分支按 60∶40 选择射击（7）或冲锋。只适用于该次选择，不代表整场比例。","areas":["22/3","45/4","15/0","14/0","3/0","24/7","32/6"],"links":["Ameboushi_Patrol","AmeboushiAttackRush","AmeboushiAttackShot"],"art":[["ameboushi_walk3",5]]},
+{"id":"ameda","title":"钻地伏击者","type":"射击","hp":"1","desc":"潜藏、钻出，再朝玩家方向发射绿弹（10），另有钻回地面的状态。注意现身与射击之间的间隔。","areas":["—","—","—","—","—","—","13/0"],"links":["Ameda_Hidden","Ameda_Show","Ameda_Attack","Ameda_Dig"],"art":[["ameda_idle",3],["ameda_show",6],["ameda_attack",3]]},
+{"id":"bofuri","title":"放雾者","type":"区域","hp":"50","desc":"巡逻或后撤，攻击时生成独立的雾对象 dokugiri。雾有自己的随机移动逻辑，不能把它再算成一只普通怪。具体异常效果待测。","areas":["—","—","2/0","2/0","—","—","3/5"],"links":["BofuriPatrol","BofuriAttack","DokugiriMove"],"art":[["bofuri_idle",2],["bofuri_attack",6]]},
+{"id":"chigumo","title":"圆标爆破者","type":"区域","hp":"6","desc":"巡逻后创建半径参数为 64 的圆形提示，在自身位置产生爆炸判定（10）。初始关闭受伤、附着和撒蜜，不能直接当作扑头目标。","areas":["—","—","—","—","—","2/3","2/0"],"links":["Chigumo_Patrol","Chigumo_Attack"],"art":[["chigumo_fly",3],["chigumo_rest",1]]},
+{"id":"daifuku","title":"投剑突击手","type":"混合","hp":"动态","desc":"会拉开距离、跳跃和冲锋。近身挥击、应对飞扑的攻击和投剑均写入 10，投出的剑有独立对象。生命由 get_daifuku_hp 决定。","areas":["—","—","1/1","—","1/0","—","0/1"],"links":["DaifukuKeepDistance","DaifukuRush","DaifukuAttack","DaifukuAttack2Dash","DaifukuAttackThrow"],"art":[["daifuku_idle3",3],["daifuku_attack3",6],["daifuku_sword",1]]},
+{"id":"dento","title":"隐现追击者","type":"近战","hp":"动态","desc":"追逐中有隐身和现身状态，隐身时关闭受伤与附着。普通攻击（12）和应对飞扑的攻击（10）使用不同判定。生命由 get_dento_hp 决定。","areas":["—","—","4/0","0/4","8/0","1/0","1/2"],"links":["DentoChase","DentoHide","DentoShow","DentoAttack","DentoAttack2Dash"],"art":[["dento_walk3",6],["dento_show",6],["dento_attack3",6]]},
+{"id":"dorangon","title":"寻路突击手","type":"近战","hp":"28","desc":"沿路径追击。普通攻击与应对飞扑的攻击均为 10，后者创建的近战判定缩放为 2，前者为 1.6。","areas":["8/2","14/11","10/0","11/6","—","13/0","11/10"],"links":["Dorangon_Chase_Path","Dorangon_Attack","Dorangon_Attack2Dash"],"art":[["dorangon_walk3",6],["dorangon_attack3",11]]},
+{"id":"gyokuro","title":"移动射手","type":"射击","hp":"12","desc":"巡逻后先调整射击位置，再发射绿色弹体（7）。射击状态还检查玩家距离和飞扑瞄准，不能按固定炮台处理。","areas":["0/3","9/6","15/0","5/14","3/0","7/21","9/22"],"links":["Gyokuro_Patrol","Gyokuro_Move_To_Shot","Gyokuro_Shot"],"art":[["gyokuro_walk3",6],["gyokuro_attack",7]]},
+{"id":"gyoura","title":"三向射手","type":"射击","hp":"80","desc":"有后撤、普通射击与三向射击。三向弹朝正中和左右各偏 10° 射出，速度参数为基础值的 1.4 倍，单弹 7。","areas":["—","—","0/2","0/3","—","0/1","0/2"],"links":["GyouraStepback","Gyoura_Shot","Gyoura_Shot3Way"],"art":[["gyoura_idle",4],["gyoura_attack",6],["gyoura_jump",2]]},
+{"id":"gyugyu","title":"双臂突刺者","type":"近战","hp":"120","desc":"巡逻和后撤，手臂状态配合长刺攻击（10）。初始允许附着但关闭撒蜜。原版分层绘制，图中分别展示头、身体和手臂。","areas":["—","0/1","—","0/1","—","—","0/3"],"links":["GyugyuPatrol","GyugyuAttackSpear","GyugyuArmsAttackSpear"],"art":[["gyugyu_head_openeye",1],["gyugyu_body",1],["gyugyu_arm_idle",7]]},
+{"id":"honekaburi","title":"追击反扑手","type":"近战","hp":"50","desc":"巡逻转追击后有两种近身判定。普通攻击写入 10，应对飞扑的分支写入 3，两者触发距离需实测。","areas":["—","—","—","0/4","—","1/16","—"],"links":["HonekaburiChase","HonekaburiAttack","HonekaburiAttack2Dash"],"art":[["honekaburi_walk0",4],["honekaburi_chase3",6],["honekaburi_attack3",6]]},
+{"id":"hou","title":"待机射手","type":"射击","hp":"10","desc":"待机后射出绿色弹体（10）。攻击入口检查是否在视野外、是否被飞扑瞄准，可能提前退出。与跳跃射手共用这一攻击。","areas":["1/0","18/0","8/0","7/4","1/0","4/7","2/20"],"links":["Hou_Idle","Hou_Attack"],"art":[["hou_idle3",1],["hou_attack3",3]]},
+{"id":"houtobi","title":"跳跃射手","type":"射击","hp":"16","desc":"共用 hou 的射击（10），额外拥有跳跃位移，跳跃脚本会切换附着和受伤条件。首图展示跳跃姿态。","areas":["—","5/0","4/0","2/0","4/0","0/6","2/19"],"links":["Houtobi_Idle","HoutobiJump","Hou_Attack"],"art":[["hou_jump",1],["hou_attack3",3]]},
+{"id":"kageusu","title":"瞬移追击者","type":"近战","hp":"20","desc":"沿路径追击，瞬移过程中关闭受伤和附着，随后重新开启。近身攻击（9）沿用行走精灵，单看静态图容易漏判。","areas":["—","—","—","—","—","14/11","—"],"links":["KageusuChasePath","KageusuTeleport","KageusuAttack"],"art":[["kageusu_walk3",5]]},
+{"id":"kano","title":"定向发射点","type":"机关","hp":"10","desc":"蓄力后按 270° 发射绿弹（10）。初始化用开发定位标记，关闭受伤、附着和撒蜜。图示为弹体，不能算作独立怪物造型。","areas":["—","—","—","—","—","6/0","6/0"],"links":["Kano_Attack"],"art":[["shot_green_spining_lv1",1]]},
+{"id":"koromi","title":"防御冲撞者","type":"近战","hp":"50","desc":"巡逻、追击后用冲撞判定（6）。另有 GuardDrill 状态，带盾音效、闪烁和震动，具体触发条件仍需核实。","areas":["2/0","1/2","14/4","9/5","4/0","3/3","2/10"],"links":["Koromi_Chase","Koromi_Attack","Koromi_GuardDrill"],"art":[["koromi_walk3",6],["koromi_attack",1]]},
+{"id":"kulala","title":"直追近战者","type":"近战","hp":"12","desc":"可按路径或直线追击，接近后创建近战判定（4）。适合对照空地与有障碍物时的追击路线。","areas":["13/3","10/4","13/3","17/2","7/0","18/8","14/0"],"links":["Kulala_Chase_Path","Kulala_Chase_Straight","Kulala_Attack"],"art":[["kulala_walk3",4],["kulala_attack",10]]},
+{"id":"mari","title":"滚动突击者","type":"近战","hp":"60","desc":"有翻滚、拉开距离和近战攻击（7）。翻滚时关闭受伤和附着，适合复核扑头落空的时机。","areas":["—","7/3","4/0","1/4","4/0","0/2","3/7"],"links":["MariRoll","MariGetAway","MariAttack"],"art":[["mari_idle",4],["mari_roll",7],["mari_attack",8]]},
+{"id":"morizaru","title":"翻滚游击手","type":"近战","hp":"60","desc":"在保持距离、追击和翻滚间转换。翻滚时关闭受伤，结束时按距离选后续状态。普通攻击 7，应对飞扑的攻击 10。","areas":["1/0","—","5/3","2/6","8/0","2/0","1/3"],"links":["Morizaru_KeepDistance","Morizaru_Roll","Morizaru_Attack","Morizaru_Attack2Dash"],"art":[["morizaru_walk0",6],["morizaru_roll3",4],["morizaru_attack3",9]]},
+{"id":"okemori","title":"拟态激光手","type":"区域","hp":"60","desc":"拟态时停止移动并切换到桶形精灵 spr_oke。激光用线形伤害判定（8），观察重点是伪装解除与射线方向。","areas":["—","—","—","0/4","—","0/2","1/10"],"links":["Okemori_Mimic","Okemori_Patrol","Okemori_Laser"],"art":[["okemori_walk",6],["oke",1],["okemori_attack",4]]},
+{"id":"ponge","title":"飞行刺球","type":"近战","hp":"12","desc":"飞行移动，尖刺单独绘制。近战判定（3）定义在对象创建脚本里，初始允许附着。图中本体和尖刺分开列出。","areas":["—","3/0","8/14","0/10","—","0/7","9/16"],"links":["PongeFly"],"art":[["ponge",1],["ponge_toge",1]]},
+{"id":"pongyo","title":"跃水爆破者","type":"区域","hp":"1","desc":"从巡游切换到跳跃攻击，切换水面精灵并打开受伤条件，产生冲击波判定（3）。初始关闭附着，移植前需检查水域依赖。","areas":["—","—","—","—","—","—","22/0"],"links":["PongyoPatrol","PongyoAttackJump"],"art":[["pongyo_upper_water",4],["pongyo_under_water",1]]},
+{"id":"rokume","title":"放射弹幕手","type":"混合","hp":"120","desc":"有单发和一轮 12 发的放射射击（单弹 8），另有在自身位置创建的爆炸（15）。需分开确认三种攻击的触发条件。","areas":["—","—","2/1","0/2","—","0/2","0/5"],"links":["RokumeShotSingle","RokumeShotRadial","RokumeBang"],"art":[["rokume_walk3",6]]},
+{"id":"tetsu","title":"绕行移动体","type":"机关","hp":"100","desc":"初始化读取重叠路径。绕行状态从四个方向中选一个，碰撞后尝试转向。未在该状态确认主动伤害，接触效果待查。","areas":["—","—","4/0","12/0","—","—","5/0"],"links":["Tetsu_WalkRound"],"art":[["tetsu_walk3",4]]},
+{"id":"yora","title":"蓄力爆破者","type":"区域","hp":"30","desc":"沿路径追击，再显示蓄力圆。进度达到 0.97 时进入后续爆炸流程，在自身位置创建冲击波（10）。","areas":["—","—","—","—","—","0/2","1/7"],"links":["YoraChasePath","YoraAttack"],"art":[["yora_walk3",4]]},
+{"id":"zato","title":"剑矛追击者","type":"近战","hp":"20","desc":"奔跑与跳跃接近目标，可用剑击（3）、矛刺（10）和应对飞扑的近身攻击（10）。初始关闭撒蜜，后续状态待查。","areas":["—","—","0/5","—","—","1/8","1/3"],"links":["ZatoRun","ZatoJump","ZatoAttackSword","ZatoAttackSpear","ZatoAttack2Dash"],"art":[["zato_walk3",4],["zato_attack3",5]]}
+];
+const maps=['历史之丘','夜垂岩户','星落山','弥美乃之园','枫之村','假面墓地','悲奴子的悲奴门'];
+const el=id=>document.getElementById(id),area=el('area'),type=el('type'),q=el('q');
+maps.forEach((x,i)=>area.add(new Option(x,i)));
+for(const t of new Set(db.map(d=>d.type))) type.add(new Option(t,t));
+function pic(k,i,z){
+ return '<img src="../LocalMedia/Bestiary/'+k+'-'+i+'.png" alt="'+k+' #'+i+'" title="spr_'+k+' · '+i+'" onload="this.width=this.naturalWidth*'+z+'" onerror="el(\'warn\').textContent=\'缺少本地精灵图，请检查 LocalMedia/Bestiary。\'">';
+}
+function card(d){
+ const stats=d.areas.map((x,i)=>x==='—'?'':maps[i]+' '+x).filter(Boolean);
+ const front=d.art.map(([k,n],i)=>pic(k,i===0?0:Math.floor(n/2),4)).join('');
+ const frames=d.art.map(([k,n])=>'<aside><code>spr_'+k+'</code><div>'+Array.from({length:n},(_,i)=>pic(k,i,2)).join('')+'</div></aside>').join('');
+ const links=d.links.map(x=>'<a href="../Reference/gml_GlobalScript_'+x+'.gml">'+x+'</a>').join('');
+ return '<article id="'+d.id+'"><figure>'+front+'</figure><section><strong>'+d.type+' · HP '+d.hp+'</strong><h2>'+d.title+'</h2><code>o_ene_'+d.id+'</code><p>'+d.desc+'</p><details><summary>分布 · '+stats.length+' 张地图</summary>直接摆放 / 生成点<p>'+stats.join('<br>')+'</p></details><details><summary>精灵帧 · '+d.art.reduce((s,a)=>s+a[1],0)+' 帧</summary>'+frames+'</details><details><summary>脚本依据</summary><a href="../Reference/gml_Object_o_ene_'+d.id+'_Create_0.gml">Create · 初始化</a>'+links+'</details></section></article>';
+}
+function draw(){
+ const rows=db.filter(d=>(!type.value||type.value===d.type)&&(!area.value||d.areas[+area.value]!=='—')&&('o_ene_'+d.id+' '+JSON.stringify(d)).toLowerCase().includes(q.value.trim().toLowerCase()));
+ el('total').textContent=rows.length+' / '+db.length;
+ document.querySelector('main').innerHTML=rows.map(card).join('')||'没有匹配条目，请调整筛选条件。';
+}
+q.oninput=area.onchange=type.onchange=draw;
+el('reset').onclick=()=>{q.value=area.value=type.value='';draw()};
+draw();
+</script></html>
